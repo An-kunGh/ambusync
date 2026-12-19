@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Manajemen Kartu — amBUSync</title>
+  <link rel="icon" href="/shared/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/shared/css/common.css">
+  <link rel="stylesheet" href="/shared/css/komponen.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="script.js"></script>
+</head>
+<body data-role="admin" data-page="manajemen-kartu">
+  <main class="main" id="main-content">
+    <div class="page-heading">
+      <div>
+        <p class="eyebrow">Master Data / amBUSync</p>
+        <h1>Manajemen Kartu</h1>
+        <p>Kelola kartu yang dipakai dalam simulasi tap. Saldo hanya data pelengkap.</p>
+      </div>
+      <button type="button" class="btn primary" id="tambah">
+        <svg class="icon sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Tambah Kartu
+      </button>
+    </div>
+
+    <div id="peringatan"></div>
+
+    <section class="panel">
+      <div class="panel-header">
+        <h2><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h5"/></svg>Daftar kartu</h2>
+        <span id="sumber"></span>
+      </div>
+      <form class="filters" id="form-cari">
+        <div class="field search">
+          <label for="cari">ID kartu</label>
+          <input id="cari" type="search" placeholder="contoh: KT0012 atau 001">
+        </div>
+        <button type="submit" class="btn primary">Cari</button>
+      </form>
+      <div id="tabel"></div>
+      <div id="paginasi"></div>
+    </section>
+
+    <p class="footer-note">amBUSync · BRT Kota Semarang · Kelompok 3</p>
+  </main>
+</body>
+</html>

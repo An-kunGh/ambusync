@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Laporan Penumpang — amBUSync</title>
+  <link rel="icon" href="/shared/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/shared/css/common.css">
+  <link rel="stylesheet" href="/shared/css/komponen.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="script.js"></script>
+</head>
+<body data-role="admin" data-page="laporan-penumpang">
+  <main class="main" id="main-content">
+    <div class="page-heading">
+      <div>
+        <p class="eyebrow">Laporan / amBUSync</p>
+        <h1>Laporan Penumpang</h1>
+        <p>Jumlah penumpang per halte dan per koridor. Laporan dibaca dari replica, tidak membebani primary.</p>
+      </div>
+      <span id="sumber"></span>
+    </div>
+
+    <section class="panel mb16">
+      <div class="panel-header">
+        <h2><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg>Periode laporan</h2>
+      </div>
+      <form class="filters" id="filter">
+        <div class="field">
+          <label for="dari">Dari tanggal</label>
+          <input id="dari" name="dari" type="date" required>
+        </div>
+        <div class="field">
+          <label for="sampai">Sampai tanggal</label>
+          <input id="sampai" name="sampai" type="date" required>
+        </div>
+        <div class="field">
+          <label for="koridor">Koridor</label>
+          <select id="koridor" name="koridor"><option value="">Semua koridor</option></select>
+        </div>
+        <button type="submit" class="btn primary">Tampilkan</button>
+        <button type="button" class="btn small" data-preset="7">7 hari</button>
+        <button type="button" class="btn small" data-preset="30">30 hari</button>
+      </form>
+    </section>
+
+    <div id="peringatan"></div>
+
+    <div id="isi-laporan">
+      <div class="metrics four" id="metrik"></div>
+
+      <div class="grid two">
+        <section class="panel">
+          <div class="panel-header">
+            <h2><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 17 6-6 4 4 8-9m-6 0h6v6"/></svg>Jumlah tap harian</h2>
+          </div>
+          <div class="panel-body tight" id="grafik-harian"></div>
+        </section>
+        <section class="panel">
+          <div class="panel-header">
+            <h2><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11m5 9V6m6 14v-9m5 9V3"/></svg>Penumpang per koridor</h2>
+          </div>
+          <div class="panel-body" id="grafik-koridor"></div>
+        </section>
+      </div>
+
+      <div class="grid equal">
+        <section class="panel">
+          <div class="panel-header">
+            <h2><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg>Jam sibuk</h2>
+            <span class="muted text-small">Jumlah tap per jam (WIB)</span>
+          </div>
+          <div class="panel-body" id="grafik-jam"></div>
+        </section>
+        <section class="panel">
+          <div class="panel-header">
+            <h2><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V9h14v12M3 9l3-5h12l3 5H3m5 4h8m-8 4h8"/></svg>Halte teramai</h2>
+            <span class="muted text-small">8 teratas</span>
+          </div>
+          <div class="panel-body" id="grafik-halte"></div>
+        </section>
+      </div>
+
+      <div class="grid equal">
+        <section class="panel">
+          <div class="panel-header">
+            <h2><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12M3 6h1M3 12h1M3 18h1"/></svg>Rekap per koridor</h2>
+          </div>
+          <div id="rekap-koridor"></div>
+        </section>
+        <section class="panel">
+          <div class="panel-header">
+            <h2><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12M3 6h1M3 12h1M3 18h1"/></svg>Rekap per halte</h2>
+          </div>
+          <div id="rekap-halte"></div>
+        </section>
+      </div>
+    </div>
+
+    <p class="footer-note">Jumlah tap tidak sama dengan jumlah orang. Satu penumpang biasanya menghasilkan tap MASUK dan KELUAR; "kartu unik" lebih mendekati jumlah penumpang berbeda.</p>
+  </main>
+</body>
+</html>

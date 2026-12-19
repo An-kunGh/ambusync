@@ -1,0 +1,82 @@
+# amBUSync - dua node PostgreSQL untuk Kelompok 3 (replikasi primary dan replica).
+#
+#   pg-primary  : menerima tulis (tap baru, CRUD). Port di komputer Anda: 5433
+#   pg-replica  : salinan read-only lewat streaming replication. Port: 5434
+#
+# Jalankan dari folder ini:   docker compose up -d
+# Hapus semua data & ulangi:  docker compose down -v   lalu   docker compose up -d
+#
+# Nilai ${...} diambil dari file .env di folder ini (salin dari .env.example).
+
+name: ambusync
+
+services:
+  pg-primary:
+    image: postgres:16
+    container_name: pg-primary
+    environment:
+      POSTGRES_DB: ${DB_NAME:-brt}
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres_brt}
+      # Dipakai oleh database/init/03-akun.sql
+      REPLICATION_PASSWORD: ${REPLICATION_PASSWORD:-replikasi123}
+      DB_PASSWORD: ${DB_PASSWORD:-ambusync123}
+      TZ: Asia/Jakarta
+    # pg_hba.conf khusus agar user "replicator" boleh melakukan replikasi.
+    command: ["postgres", "-c", "hba_file=/etc/postgresql/pg_hba.conf"]
+    ports:
+      - "5433:5432"
+    volumes:
+      - primary_data:/var/lib/postgresql/data
+      # Skrip di folder ini hanya dijalankan SEKALI, saat volume data masih kosong.
+      - ./database/init:/docker-entrypoint-initdb.d:ro
+      - ./database/skema_brt.sql:/skema/skema_brt.sql:ro
+      - ./database/pg_hba.conf:/etc/postgresql/pg_hba.conf:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres"]
+      interval: 3s
+      timeout: 3s
+      retries: 60
+
+  pg-replica:
+    image: postgres:16
+    container_name: pg-replica
+    environment:
+      PGPASSWORD: ${REPLICATION_PASSWORD:-replikasi123}
+      TZ: Asia/Jakarta
+    # Saat pertama kali (volume kosong): salin seluruh data dari primary dengan
+    # pg_basebackup. Opsi -R membuat standby.signal dan primary_conninfo, sehingga
+    # node ini berjalan sebagai replica read-only yang terus mengikuti primary.
+    command:
+      - bash
+      - -c
+      - |
+        mkdir -p /var/lib/postgresql/data
+        chown postgres:postgres /var/lib/postgresql/data
+        chmod 0700 /var/lib/postgresql/data
+        if [ ! -s /var/lib/postgresql/data/PG_VERSION ]; then
+          echo "[replica] Menyalin data awal dari pg-primary (pg_basebackup)..."
+          until gosu postgres pg_basebackup -h pg-primary -p 5432 -U replicator -D /var/lib/postgresql/data -X stream -c fast -R -S slot_replica; do
+            echo "[replica] Primary belum siap, mencoba lagi dalam 3 detik..."
+            rm -rf /var/lib/postgresql/data/*
+            sleep 3
+          done
+          echo "[replica] Salinan selesai. Menjalankan PostgreSQL sebagai replica."
+        fi
+        exec gosu postgres postgres
+    ports:
+      - "5434:5432"
+    volumes:
+      - replica_data:/var/lib/postgresql/data
+    depends_on:
+      pg-primary:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres"]
+      interval: 3s
+      timeout: 3s
+      retries: 60
+
+volumes:
+  primary_data:
+  replica_data:

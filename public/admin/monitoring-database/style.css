@@ -1,0 +1,15 @@
+/* Status Node: gaya khusus halaman ini. */
+.switchline { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; }
+.switchline input { accent-color: var(--blue); width: 17px; height: 17px; }
+.jumlah-tabel { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin: 4px 0 12px; }
+.jumlah-tabel div { background: #f7f9fd; border-radius: 8px; padding: 9px 8px; text-align: center; }
+.jumlah-tabel span { display: block; font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .4px; }
+.jumlah-tabel strong { font-size: 16px; font-variant-numeric: tabular-nums; }
+.node-offline { padding: 22px 18px; color: var(--red); font-size: 13px; }
+.hasil-node { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.hasil-node > div { border: 1px solid var(--line); border-radius: 9px; padding: 12px; }
+.hasil-node strong { display: block; margin-bottom: 4px; }
+@media (max-width: 760px) {
+  .jumlah-tabel { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .hasil-node { grid-template-columns: 1fr; }
+}

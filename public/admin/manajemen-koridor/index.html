@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Manajemen Koridor — amBUSync</title>
+  <link rel="icon" href="/shared/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/shared/css/common.css">
+  <link rel="stylesheet" href="/shared/css/komponen.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="script.js"></script>
+</head>
+<body data-role="admin" data-page="manajemen-koridor">
+  <main class="main" id="main-content">
+    <div class="page-heading">
+      <div>
+        <p class="eyebrow">Master Data / amBUSync</p>
+        <h1>Manajemen Koridor</h1>
+        <p>Kelola koridor (rute) BRT. Satu koridor memiliki banyak halte.</p>
+      </div>
+      <button type="button" class="btn primary" id="tambah">
+        <svg class="icon sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Tambah Koridor
+      </button>
+    </div>
+
+    <div id="peringatan"></div>
+
+    <section class="panel">
+      <div class="panel-header">
+        <h2><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="18" r="3"/><circle cx="19" cy="6" r="3"/><path d="M8 18h4a4 4 0 0 0 4-4v-1a4 4 0 0 0-4-4H8a2 2 0 0 1 0-4h8"/></svg>Daftar koridor</h2>
+        <span id="sumber"></span>
+      </div>
+      <div class="filters">
+        <div class="field search">
+          <label for="cari">Pencarian</label>
+          <input id="cari" type="search" placeholder="Cari ID atau nama koridor…">
+        </div>
+      </div>
+      <div id="tabel"></div>
+    </section>
+
+    <p class="footer-note">amBUSync · BRT Kota Semarang · Kelompok 3</p>
+  </main>
+</body>
+</html>

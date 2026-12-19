@@ -1,0 +1,115 @@
+/* =============================================================
+   Komponen bersama: kartu metrik, tabel, grafik, form grid,
+   hero, kartu server database. Dipakai oleh banyak halaman.
+   ============================================================= */
+
+/* ---------- Kartu metrik ---------- */
+.metrics { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+.metrics.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.metric { background: #fff; border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: var(--radius); padding: 15px 13px; min-width: 0; display: flex; align-items: center; gap: 10px; }
+.metric-label { font-size: 11px; color: var(--muted); line-height: 1.25; font-weight: 600; }
+.metric-value { font-size: 24px; letter-spacing: -.7px; line-height: 1.15; font-weight: 750; margin-top: 4px; font-variant-numeric: tabular-nums; }
+.metric-note { color: var(--muted); font-size: 10px; margin-top: 4px; }
+
+/* ---------- Tabel ---------- */
+.table-wrap { overflow: auto; width: 100%; }
+.table-wrap.tinggi { max-height: 430px; }
+.data-table { border-collapse: collapse; width: 100%; text-align: left; font-size: 12px; white-space: nowrap; }
+.data-table th { font-size: 11px; font-weight: 650; color: #5f6f85; background: #f4f6fa; padding: 11px 13px; border-bottom: 1px solid var(--line); position: sticky; top: 0; }
+.data-table td { padding: 12px 13px; border-bottom: 1px solid #edf0f5; }
+.data-table td.num, .data-table th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.data-table tbody tr:last-child td { border-bottom: 0; }
+.data-table tbody tr:hover { background: #fafbfe; }
+.data-table tbody tr.baru { background: #eefaf3; }
+.data-table td strong { font-weight: 650; }
+.table-footer { padding: 13px 18px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; color: var(--muted); font-size: 12px; }
+.table-actions { display: flex; gap: 5px; }
+.table-actions button { padding: 5px 7px; border: 0; border-radius: 6px; background: #edf3ff; color: var(--blue); }
+.table-actions .delete { background: #fff0f1; color: var(--red); }
+
+/* ---------- Form dalam modal ---------- */
+.form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 17px; }
+.form-grid .full { grid-column: 1 / -1; }
+
+/* ---------- Grafik ---------- */
+.chart { width: 100%; height: auto; display: block; min-height: 160px; }
+.chart text { font: 10px Inter, "Segoe UI", Arial, sans-serif; fill: #6c7891; }
+.chart .grid-line { stroke: #e9edf4; stroke-width: 1; }
+.bar-list { display: grid; gap: 13px; padding: 8px 0; }
+.bar-item { display: grid; grid-template-columns: 175px minmax(0, 1fr) 56px; align-items: center; gap: 9px; font-size: 12px; }
+.bar-item .bar-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bar-track { background: #edf2fa; border-radius: 5px; height: 11px; overflow: hidden; }
+.bar-fill { height: 100%; background: #3775f6; border-radius: 5px; min-width: 0; }
+.bar-fill.green { background: #20a86a; }
+.bar-fill.red { background: #e36f7a; }
+.bar-item strong { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* ---------- Hero (dashboard) ---------- */
+.hero { position: relative; overflow: hidden; border-radius: 12px; min-height: 145px; display: flex; align-items: center; margin-bottom: 20px; background: linear-gradient(105deg, #1749d7 0%, #2465f7 60%, #4b9dfb 100%); color: #fff; padding: 25px 28px; isolation: isolate; }
+.hero h2 { font-size: 25px; line-height: 1.18; letter-spacing: -.55px; margin: 0 0 8px; }
+.hero p { margin: 0; color: #eaf1ff; max-width: 560px; font-size: 13px; }
+.hero-content { position: relative; z-index: 2; max-width: 65%; }
+.hero-art { position: absolute; right: 0; bottom: -1px; width: 46%; height: 100%; opacity: .94; z-index: 1; }
+.hero .btn { margin-top: 14px; color: #2054de; background: #fff; border-color: #fff; }
+
+/* ---------- Kartu server database ---------- */
+.server-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
+.db-card { display: flex; gap: 12px; align-items: center; padding: 18px; border-bottom: 1px solid var(--line); }
+.db-card h2 { font-size: 16px; margin: 0; }
+.db-card small { font-size: 11px; color: var(--muted); }
+.db-card .metric-icon { width: 46px; height: 46px; }
+.db-card .badges { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.replication-stats { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+.replication-stats > div { padding: 14px 10px; background: #f7f9fd; border-radius: 8px; min-width: 0; }
+.replication-stats span { display: block; color: var(--muted); font-size: 11px; margin-bottom: 5px; }
+.replication-stats strong { font-size: 20px; letter-spacing: -.4px; font-variant-numeric: tabular-nums; }
+
+/* ---------- Pilihan segmen (MASUK / KELUAR) ---------- */
+.segmented { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.segmented label { position: relative; cursor: pointer; }
+.segmented input { position: absolute; opacity: 0; inset: 0; }
+.segmented .option { display: flex; align-items: center; justify-content: center; gap: 9px; border: 1px solid var(--line); border-radius: 8px; padding: 13px 8px; color: #53617a; background: #fff; font-weight: 700; }
+.segmented input:focus-visible + .option { outline: 2px solid var(--blue); outline-offset: 2px; }
+.segmented input:checked + .option.in { border-color: #20a86a; background: var(--green-bg); color: var(--green); }
+.segmented input:checked + .option.out { border-color: #e36f7a; background: var(--red-bg); color: var(--red); }
+
+/* ---------- Profil ---------- */
+.profile-card { display: flex; gap: 14px; align-items: center; padding: 20px 18px; border-bottom: 1px solid var(--line); }
+.profile-card h2 { margin: 0; font-size: 18px; overflow-wrap: anywhere; }
+.profile-card p { margin: 3px 0 6px; color: var(--muted); font-size: 12px; }
+.notice-block { padding: 14px; background: #f7f9fd; border-radius: 8px; color: var(--muted); font-size: 12px; }
+
+/* ---------- Blok perintah terminal ---------- */
+.cmd { display: flex; align-items: center; gap: 8px; background: #14254a; color: #e8efff; border-radius: 8px; padding: 9px 10px 9px 13px; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; overflow-x: auto; }
+.cmd code { flex: 1; white-space: pre; }
+.cmd button { border: 0; background: #2a3f6a; color: #fff; border-radius: 6px; padding: 5px 8px; font-size: 11px; font-family: inherit; }
+.cmd button:hover { background: #355089; }
+
+@media (min-width: 1500px) {
+  .metric { padding: 18px 16px; }
+  .metric-label { font-size: 12px; }
+  .metric-value { font-size: 27px; }
+}
+@media (max-width: 1300px) {
+  .metrics:not(.four) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .replication-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 1050px) {
+  .bar-item { grid-template-columns: 120px minmax(0, 1fr) 50px; }
+}
+@media (max-width: 760px) {
+  .metrics, .metrics:not(.four), .metrics.four { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin-bottom: 12px; }
+  .metric { padding: 12px 9px; gap: 8px; }
+  .metric-value { font-size: 22px; }
+  .metric-label { font-size: 10px; }
+  .form-grid { grid-template-columns: 1fr; }
+  .form-grid .full { grid-column: auto; }
+  .hero { padding: 20px 16px; min-height: 128px; margin-bottom: 14px; }
+  .hero h2 { font-size: 21px; }
+  .hero p { font-size: 12px; }
+  .hero-content { max-width: 75%; }
+  .hero-art { width: 47%; opacity: .48; }
+  .server-grid { grid-template-columns: 1fr; gap: 12px; }
+  .replication-stats { grid-template-columns: repeat(2, 1fr); }
+  .replication-stats strong { font-size: 18px; }
+}

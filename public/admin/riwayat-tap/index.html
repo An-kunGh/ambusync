@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Riwayat Tap — amBUSync</title>
+  <link rel="icon" href="/shared/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/shared/css/common.css">
+  <link rel="stylesheet" href="/shared/css/komponen.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="script.js"></script>
+</head>
+<body data-role="admin" data-page="riwayat-tap">
+  <main class="main" id="main-content">
+    <div class="page-heading">
+      <div>
+        <p class="eyebrow">Transaksi / amBUSync</p>
+        <h1>Riwayat Tap</h1>
+        <p>Seluruh transaksi tap kartu, dibaca dari node replica.</p>
+      </div>
+      <button type="button" class="btn" id="ekspor">
+        <svg class="icon sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg>Ekspor CSV
+      </button>
+    </div>
+
+    <div id="peringatan"></div>
+
+    <section class="panel">
+      <div class="panel-header">
+        <h2><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 1 3 7M3 6v6h6m3-5v5l3 2"/></svg>Daftar transaksi</h2>
+        <div class="actions"><span id="jumlah"></span><span id="sumber"></span></div>
+      </div>
+      <form class="filters" id="filter">
+        <div class="field search">
+          <label for="kartu">ID kartu</label>
+          <input id="kartu" name="kartu" type="search" placeholder="contoh: KT0012">
+        </div>
+        <div class="field">
+          <label for="tanggal">Tanggal</label>
+          <input id="tanggal" name="tanggal" type="date">
+        </div>
+        <div class="field">
+          <label for="koridor">Koridor</label>
+          <select id="koridor" name="koridor"><option value="">Semua koridor</option></select>
+        </div>
+        <div class="field">
+          <label for="halte">Halte</label>
+          <select id="halte" name="halte"><option value="">Semua halte</option></select>
+        </div>
+        <div class="field">
+          <label for="jenis">Jenis tap</label>
+          <select id="jenis" name="jenis">
+            <option value="">Semua</option>
+            <option value="MASUK">MASUK</option>
+            <option value="KELUAR">KELUAR</option>
+          </select>
+        </div>
+        <button type="submit" class="btn primary">Terapkan</button>
+        <button type="button" class="btn small" id="reset">Reset</button>
+      </form>
+      <div id="tabel"></div>
+      <div id="paginasi"></div>
+    </section>
+
+    <p class="footer-note">amBUSync · BRT Kota Semarang · Kelompok 3</p>
+  </main>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Status Node — amBUSync</title>
+  <link rel="icon" href="/shared/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/shared/css/common.css">
+  <link rel="stylesheet" href="/shared/css/komponen.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="script.js"></script>
+</head>
+<body data-role="admin" data-page="monitoring-database">
+  <main class="main" id="main-content">
+    <div class="page-heading">
+      <div>
+        <p class="eyebrow">Database / amBUSync</p>
+        <h1>Status Node</h1>
+        <p>Data langsung dari kedua node PostgreSQL: hidup atau mati, peran, dan jumlah baris tiap tabel.</p>
+      </div>
+      <div class="actions">
+        <label class="switchline"><input type="checkbox" id="otomatis" checked> Perbarui tiap 3 detik</label>
+        <button type="button" class="btn" id="perbarui">
+          <svg class="icon sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7a9 9 0 0 0-15-2L3 8m0-5v5h5m-4 9a9 9 0 0 0 15 2l2-3m0 5v-5h-5"/></svg>Perbarui
+        </button>
+      </div>
+    </div>
+
+    <div id="peringatan"></div>
+
+    <div class="server-grid" id="kartu-node"></div>
+
+    <section class="panel mb16">
+      <div class="panel-header">
+        <div>
+          <h2><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16l-4-4m4 4-4 4M20 17H4l4-4m-4 4 4 4"/></svg>Perbandingan primary dan replica</h2>
+          <p id="waktu-periksa">—</p>
+        </div>
+        <span id="badge-sinkron"></span>
+      </div>
+      <div class="panel-body" id="perbandingan"></div>
+    </section>
+
+    <div class="grid equal">
+      <section class="panel">
+        <div class="panel-header">
+          <h2><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/><path d="M7 6.5h.1M7 17.5h.1M11 6.5h6m-6 11h6"/></svg>Koneksi aplikasi</h2>
+          <a class="btn subtle small" href="/admin/failover/">Failover</a>
+        </div>
+        <div class="panel-body" id="koneksi"></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <div>
+            <h2><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg>Demo replication lag</h2>
+            <p>Jeda replay di replica, lalu tambah tap dari akun operator. Jumlah baris replica akan tertinggal sampai replay dilanjutkan.</p>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div class="actions">
+            <button type="button" class="btn" id="jeda">
+              <svg class="icon sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>Jeda replay
+            </button>
+            <button type="button" class="btn primary" id="lanjut">
+              <svg class="icon sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>Lanjutkan replay
+            </button>
+          </div>
+          <p class="muted text-small">Memakai <code>pg_wal_replay_pause()</code> dan <code>pg_wal_replay_resume()</code>. Selama dijeda, WAL tetap diterima replica tetapi belum diterapkan.</p>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel">
+      <div class="panel-header">
+        <div>
+          <h2><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>Cari ID tap di kedua node</h2>
+          <p>Untuk Demo 1: buktikan tap yang dicatat operator sudah ada di replica.</p>
+        </div>
+      </div>
+      <form class="filters" id="form-cari">
+        <div class="field search">
+          <label for="id-tap">ID tap</label>
+          <input id="id-tap" placeholder="contoh: TP030031" maxlength="8" autocomplete="off">
+        </div>
+        <button type="submit" class="btn primary">Cari</button>
+        <button type="button" class="btn small" id="pakai-terakhir">Pakai tap terakhir</button>
+      </form>
+      <div class="panel-body" id="hasil-cari"><p class="muted text-small">Hasil pencarian muncul di sini.</p></div>
+    </section>
+
+    <p class="footer-note">amBUSync · BRT Kota Semarang · Kelompok 3</p>
+  </main>
+</body>
+</html>

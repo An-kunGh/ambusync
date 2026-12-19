@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Akses Ditolak — amBUSync</title>
+  <link rel="icon" href="/shared/img/favicon.svg" type="image/svg+xml">
+  <!-- Path absolut: halaman ini juga dikirim server dari alamat lain (status HTTP 403). -->
+  <link rel="stylesheet" href="/shared/css/common.css">
+  <link rel="stylesheet" href="/auth/akses-ditolak/style.css">
+  <script type="module" src="/auth/akses-ditolak/script.js"></script>
+</head>
+<body>
+  <main class="center-shell">
+    <section class="panel center-panel">
+      <div class="tolak-ikon" aria-hidden="true">
+        <svg class="icon lg" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></svg>
+      </div>
+      <p class="eyebrow">HTTP 403 · Akses ditolak</p>
+      <h1>Halaman ini bukan untuk role Anda</h1>
+      <p class="muted" id="penjelasan">Server menolak permintaan karena role akun Anda tidak memiliki izin untuk halaman ini.</p>
+      <dl class="detail-list">
+        <div><dt>Alamat yang dibuka</dt><dd id="alamat">—</dd></div>
+        <div><dt>Masuk sebagai</dt><dd id="akun">—</dd></div>
+      </dl>
+      <div class="actions">
+        <a class="btn primary" id="ke-beranda" href="/">Kembali ke halaman saya</a>
+        <button type="button" class="btn" id="keluar">Keluar &amp; ganti akun</button>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,3 @@
+/* Laporan Penumpang: gaya khusus halaman ini. */
+#grafik-jam .bar-list { gap: 9px; }
+#grafik-jam .bar-item { grid-template-columns: 96px minmax(0, 1fr) 52px; }

@@ -1,0 +1,28 @@
+{
+  "name": "ambusync",
+  "version": "4.0.0",
+  "description": "amBUSync - simulasi tap kartu BRT Kota Semarang dengan PostgreSQL primary dan replica (Kelompok 3)",
+  "main": "server/index.js",
+  "private": true,
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "nodemon server/index.js",
+    "db:up": "docker compose up -d",
+    "db:status": "docker compose ps",
+    "db:logs": "docker compose logs --tail 80",
+    "db:down": "docker compose down",
+    "db:reset": "docker compose down -v && docker compose up -d"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "pg": "^8.13.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.9"
+  }
+}

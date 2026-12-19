@@ -1,0 +1,16 @@
+/* Failover: daftar langkah bernomor. */
+.langkah { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; counter-reset: langkah; }
+.langkah > li { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 14px; padding: 16px 0; border-bottom: 1px solid var(--line); align-items: start; }
+.langkah > li:last-child { border-bottom: 0; }
+.langkah .nomor { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 750; font-size: 13px; background: #eaf0ff; color: var(--blue); }
+.langkah .selesai .nomor, .langkah li.selesai .nomor { background: var(--green-bg); color: var(--green); }
+.langkah h3 { margin: 4px 0 4px; font-size: 14px; }
+.langkah p { margin: 0 0 10px; font-size: 12px; color: var(--muted); }
+.langkah .isi .actions { margin-top: 4px; }
+.langkah .cmd { margin-top: 6px; }
+.panel-body.text-small p { margin: 0 0 10px; }
+.panel-body.text-small p:last-child { margin-bottom: 0; }
+@media (max-width: 760px) {
+  .langkah > li { grid-template-columns: 30px minmax(0, 1fr); }
+  .langkah > li > .badge { grid-column: 2; justify-self: start; }
+}

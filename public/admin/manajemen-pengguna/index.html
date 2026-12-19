@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Manajemen Pengguna — amBUSync</title>
+  <link rel="icon" href="/shared/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/shared/css/common.css">
+  <link rel="stylesheet" href="/shared/css/komponen.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="script.js"></script>
+</head>
+<body data-role="admin" data-page="manajemen-pengguna">
+  <main class="main" id="main-content">
+    <div class="page-heading">
+      <div>
+        <p class="eyebrow">Master Data / amBUSync</p>
+        <h1>Manajemen Pengguna</h1>
+        <p>Kelola akun login. Role <strong>operator</strong> mencatat tap, role <strong>admin</strong> memantau.</p>
+      </div>
+      <button type="button" class="btn primary" id="tambah">
+        <svg class="icon sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Tambah Pengguna
+      </button>
+    </div>
+
+    <div id="peringatan"></div>
+
+    <section class="panel">
+      <div class="panel-header">
+        <h2><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5"/></svg>Daftar pengguna (tabel users)</h2>
+        <span id="sumber"></span>
+      </div>
+      <div class="filters">
+        <div class="field search">
+          <label for="cari">Pencarian</label>
+          <input id="cari" type="search" placeholder="Cari ID atau email…">
+        </div>
+        <div class="field">
+          <label for="filter-role">Role</label>
+          <select id="filter-role">
+            <option value="">Semua role</option>
+            <option value="operator">operator</option>
+            <option value="admin">admin</option>
+          </select>
+        </div>
+      </div>
+      <div id="tabel"></div>
+    </section>
+
+    <p class="footer-note">amBUSync · BRT Kota Semarang · Kelompok 3</p>
+  </main>
+</body>
+</html>

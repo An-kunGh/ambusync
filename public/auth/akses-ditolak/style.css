@@ -1,0 +1,4 @@
+/* Halaman 403 (akses ditolak). */
+.tolak-ikon { width: 56px; height: 56px; border-radius: 14px; display: grid; place-items: center; background: var(--red-bg); color: var(--red); }
+.center-panel .eyebrow { margin: 4px 0 -6px; color: var(--red); }
+.center-panel .actions { margin-top: 4px; }

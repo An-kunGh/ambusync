@@ -1,0 +1,4 @@
+# Skrip yang dijalankan di dalam container Linux harus memakai akhir baris LF.
+*.sh   text eol=lf
+*.yml  text eol=lf
+*.conf text eol=lf

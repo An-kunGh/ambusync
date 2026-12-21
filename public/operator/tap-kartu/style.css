@@ -3,8 +3,8 @@
 .kolom-kanan { display: grid; gap: 16px; min-width: 0; }
 .kolom-kanan .panel + .panel { margin-top: 0; }
 
-/* ---------- Panggung kartu + pembaca ---------- */
-.reader-stage { display: flex; align-items: center; justify-content: center; gap: 28px; padding: 22px 12px 26px; margin-bottom: 18px; border-radius: 12px; background: linear-gradient(135deg, #ecf3ff, #f8fbff); min-height: 230px; overflow: hidden; }
+/* ---------- Panggung kartu + pembaca (gradasi sky-blue ala BusGo Search) ---------- */
+.reader-stage { display: flex; align-items: center; justify-content: center; gap: 32px; padding: 28px 18px 30px; margin-bottom: 18px; border-radius: 16px; background: linear-gradient(180deg, #dceafb 0%, #f4f8ff 100%); border: 1.5px solid #cfe0f6; min-height: 240px; overflow: hidden; }
 
 .kartu-visual { width: 210px; height: 132px; border-radius: 13px; padding: 14px 15px; color: #fff; display: flex; flex-direction: column; justify-content: space-between; background: linear-gradient(135deg, #1b4ddb 0%, #245cf5 55%, #4b9dfb 100%); box-shadow: 0 12px 28px rgba(23, 69, 203, .28); transform: rotate(-6deg); transition: transform .45s cubic-bezier(.2, .8, .2, 1), box-shadow .45s; flex-shrink: 0; }
 .kartu-visual.kosong { filter: grayscale(.65); opacity: .7; }
@@ -45,10 +45,10 @@
 .acak-row .field { flex: 1; }
 
 /* ---------- Daftar tap terbaru ---------- */
-.tap-list { padding: 0 18px 12px; }
-.tap-item { display: flex; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
-.tap-item:last-child { border: 0; }
-.tap-item.baru { background: #eefaf3; margin: 0 -18px; padding: 10px 18px; }
+.tap-list { padding: 4px 20px 14px; }
+.tap-item { display: flex; gap: 11px; align-items: center; padding: 11px 12px; margin-bottom: 8px; background: #f4f7fc; border-left: 4px solid var(--blue); border-radius: 10px; }
+.tap-item:last-child { margin-bottom: 0; }
+.tap-item.baru { background: #eefaf3; border-left-color: var(--green); }
 .tap-item .metric-icon { width: 32px; height: 32px; border-radius: 9px; }
 .tap-info { flex: 1; min-width: 0; }
 .tap-info strong { display: block; font-size: 13px; }

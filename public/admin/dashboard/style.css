@@ -1,3 +1,4 @@
 /* Dashboard admin: gaya khusus halaman ini (komponen umum ada di /shared/css). */
-.pilih-periode { border: 1px solid #dce3ee; border-radius: 7px; padding: 5px 8px; font-size: 12px; min-height: 32px; background: #fff; color: var(--ink); }
-.ringkas-sinkron { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; gap: 8px; }
+.pilih-periode { border: 1.5px solid #c5d1e3; border-radius: 9px; padding: 6px 12px; font-size: 12px; font-weight: 650; min-height: 36px; background: #fff; color: var(--navy); transition: border-color .18s; }
+.pilih-periode:focus { border-color: var(--blue); outline: none; }
+.ringkas-sinkron { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; padding: 11px 13px; border-radius: 10px; background: #f2f5fb; gap: 8px; flex-wrap: wrap; }

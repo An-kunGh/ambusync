@@ -164,7 +164,6 @@ async function bacaUtama(sql, params) {
 const SQL_STATUS = `
   SELECT pg_is_in_recovery() AS replica,
          current_setting('server_version') AS versi,
-         to_char(LOCALTIMESTAMP(0), 'YYYY-MM-DD HH24:MI:SS') AS waktu_server,
          (SELECT count(*) FROM tap)     AS tap,
          (SELECT count(*) FROM kartu)   AS kartu,
          (SELECT count(*) FROM halte)   AS halte,
@@ -186,7 +185,7 @@ const SQL_REPLIKASI = `
 
 async function cekNode(nodeId) {
   const n = config.NODES[nodeId];
-  const dasar = { id: nodeId, label: n.label, container: n.container, host: n.host, port: n.port, diperiksa: waktuSekarang() };
+  const dasar = { id: nodeId, label: n.label, container: n.container, host: n.host, port: n.port };
   try {
     const { rows } = await queryNode(nodeId, SQL_STATUS);
     const s = rows[0];
@@ -195,7 +194,6 @@ async function cekNode(nodeId) {
       online: true,
       peran: s.replica ? 'replica' : 'primary',
       versi: s.versi,
-      waktuServer: s.waktu_server,
       jumlah: { tap: s.tap, kartu: s.kartu, halte: s.halte, koridor: s.koridor, users: s.users },
       tapTerakhir: s.tap_terakhir,
       statusReplay: s.status_replay,

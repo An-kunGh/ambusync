@@ -33,7 +33,6 @@ function kartuNode(n, koneksi) {
     <dl class="detail-list">
       <div><dt>ID tap terakhir</dt><dd>${esc(n.tapTerakhir || '—')}</dd></div>
       ${replay}
-      <div><dt>Waktu server</dt><dd>${esc(formatWaktu(n.waktuServer))}</dd></div>
     </dl>
     ${tugas ? `<div class="actions mt16">${tugas}</div>` : ''}
   </div></section>`;
@@ -42,7 +41,6 @@ function kartuNode(n, koneksi) {
 function tampilkan(s) {
   statusTerakhir = s;
   $('#kartu-node').innerHTML = s.nodes.map(n => kartuNode(n, s.koneksi)).join('');
-  $('#waktu-periksa').textContent = `Diperiksa ${formatWaktu(s.nodes[0].diperiksa)}`;
 
   const primary = s.nodes.find(n => n.online && n.peran === 'primary');
   const replica = s.nodes.find(n => n.online && n.peran === 'replica');
@@ -122,7 +120,7 @@ async function cariTap(e) {
       <strong>${esc(h.label)}</strong>
       ${!h.online ? badge('Offline', 'red', true) + `<p class="muted text-small">${esc(h.pesan)}</p>`
         : h.ada ? `${badge('Ada', 'green', true)}<p class="text-small">${esc(h.tap.id_kartu)} · ${badgeJenis(h.tap.jenis_tap)} · ${esc(h.tap.nama_halte)}<br>${esc(formatWaktu(h.tap.waktu_tap))}</p>`
-        : badge('Tidak ada', 'orange', true) + '<p class="muted text-small">Baris belum ada di node ini.</p>'}
+          : badge('Tidak ada', 'orange', true) + '<p class="muted text-small">Baris belum ada di node ini.</p>'}
       </div>`).join('')}</div>`;
   } catch (err) {
     $('#hasil-cari').innerHTML = callout('error', `<p>${esc(err.message)}</p>`);
@@ -145,7 +143,7 @@ async function mulai() {
   });
   // Berhenti memperbarui saat tab tidak terlihat.
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) clearInterval(timer); else { perbarui(); aturOtomatis(); }
+    if (document.hidden) clearInterval(timer); else aturOtomatis();
   });
   await perbarui();
   aturOtomatis();

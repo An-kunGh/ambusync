@@ -46,7 +46,7 @@ app.use('/operator', jagaHalaman('operator'), statis('operator'));
 app.use((_req, res) => {
   res.status(404).send(`<!doctype html>
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Halaman Tidak Ditemukan — amBUSync</title><link rel="stylesheet" href="/shared/css/common.css"></head>
+<title>Halaman Tidak Ditemukan — amBUSync</title><link rel="icon" href="/shared/img/favicon.png" type="image/png"><link rel="stylesheet" href="/shared/css/common.css"></head>
 <body><main class="center-shell"><section class="panel center-panel">
 <h1>404 · Halaman tidak ditemukan</h1>
 <p class="muted">Alamat yang Anda buka tidak tersedia di amBUSync.</p>

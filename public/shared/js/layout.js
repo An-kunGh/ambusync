@@ -37,7 +37,7 @@ function htmlTopbar(role) {
   return `<header class="topbar">
     <button class="icon-btn menu-toggle" data-layout="menu" aria-label="Buka menu" aria-expanded="false">${icon('menu')}</button>
     <a class="brand" href="${href(role, MENU[role][0].item[0][0])}">
-      <div class="brand-mark">${icon('bus', 'lg')}</div>
+      <div class="brand-mark"><img src="/shared/img/favicon.png" alt="Logo amBUSync"></div>
       <div><div class="brand-name">am<span>BUS</span>ync</div><div class="brand-sub">BRT Kota Semarang</div></div>
     </a>
     <form class="top-search" id="cari-menu" role="search" autocomplete="off">

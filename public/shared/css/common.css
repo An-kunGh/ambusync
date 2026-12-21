@@ -53,7 +53,8 @@ code, .mono { font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation M
 /* ---------- Topbar (appbar putih bersih ala BusGo desktop) ---------- */
 .topbar { height: var(--head); position: fixed; inset: 0 0 auto 0; background: #fff; border-bottom: 1.5px solid var(--line); box-shadow: 0 2px 12px rgba(20, 37, 74, .04); display: flex; align-items: center; z-index: 30; padding: 0 28px; gap: 24px; }
 .brand { width: calc(var(--side) - 28px); display: flex; align-items: center; gap: 11px; flex-shrink: 0; color: var(--ink); }
-.brand-mark { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: var(--grad-brand); color: #fff; box-shadow: 0 4px 12px rgba(36, 92, 245, .28); }
+.brand-mark { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: var(--grad-brand); color: #fff; box-shadow: 0 4px 12px rgba(36, 92, 245, .28); overflow: hidden; flex-shrink: 0; }
+.brand-mark img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .brand-name { font-size: 24px; font-weight: 800; letter-spacing: -1px; line-height: 1.05; color: var(--navy); }
 .brand-name span { color: var(--blue); }
 .brand-sub { font-size: 10px; color: var(--muted); font-weight: 600; letter-spacing: .2px; }

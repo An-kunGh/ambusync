@@ -45,7 +45,7 @@
   pointer-events: none;
 }
 
-.auth-showcase > * {
+.auth-showcase>* {
   position: relative;
   z-index: 1;
 }
@@ -60,30 +60,20 @@
 .brand-light {
   display: flex;
   align-items: center;
-  gap: 11px;
+  width: auto;
   color: #fff;
 }
 
-.brand-light .brand-mark {
-  width: 42px;
-  height: 42px;
+.brand-logo-full {
+  display: block;
+  height: 80px;
+  width: auto;
+  max-width: 100%;
   border-radius: 11px;
-  background: rgba(255, 255, 255, 0.18);
+  object-fit: contain;
+  background: #0228ed;
   border: 1px solid rgba(255, 255, 255, 0.28);
-  backdrop-filter: blur(8px);
-}
-
-.brand-light .brand-name {
-  color: #fff;
-  font-size: 24px;
-}
-
-.brand-light .brand-name span {
-  color: #bcd7ff;
-}
-
-.brand-light .brand-sub {
-  color: rgba(232, 240, 255, 0.85);
+  box-shadow: 0 6px 18px rgba(10, 26, 78, 0.22);
 }
 
 .showcase-pill {
@@ -188,6 +178,11 @@
   display: none;
   margin-bottom: 18px;
   width: auto;
+}
+
+.mobile-brand .brand-logo-full {
+  height: 50px;
+  border-color: rgba(36, 92, 245, 0.2);
 }
 
 .auth-head h1 {
@@ -397,17 +392,31 @@
   text-align: center;
 }
 
-.auth-form .btn.primary .icon { stroke-width: 2; }
+.auth-form .btn.primary .icon {
+  stroke-width: 2;
+}
 
 /* ---------- Animasi entrance sederhana ---------- */
 @keyframes fadeUp {
-  from { opacity: 0; transform: translateY(14px); }
-  to   { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; }
-  to   { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
 }
 
 .auth-frame {
@@ -430,44 +439,93 @@
 
 /* ---------- Animasi bus berjalan ---------- */
 @keyframes skylineScroll {
-  from { transform: translateX(0); }
-  to   { transform: translateX(-420px); }
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(-420px);
+  }
 }
 
 @keyframes shelterPass {
-  from { transform: translateX(180px); }
-  to   { transform: translateX(-440px); }
+  from {
+    transform: translateX(180px);
+  }
+
+  to {
+    transform: translateX(-440px);
+  }
 }
 
 @keyframes roadMove {
-  from { stroke-dashoffset: 0; }
-  to   { stroke-dashoffset: 36; }
+  from {
+    stroke-dashoffset: 0;
+  }
+
+  to {
+    stroke-dashoffset: 36;
+  }
 }
 
 @keyframes busEnter {
-  from { transform: translateX(-120px); opacity: 0; }
-  to   { transform: translateX(0); opacity: 1; }
+  from {
+    transform: translateX(-120px);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
 }
 
 @keyframes busBob {
-  0%, 100% { transform: translate(56px, 54px); }
-  50%      { transform: translate(56px, 51.5px); }
+
+  0%,
+  100% {
+    transform: translate(56px, 54px);
+  }
+
+  50% {
+    transform: translate(56px, 51.5px);
+  }
 }
 
 @keyframes wheelSpin {
-  from { transform: rotate(0deg); }
-  to   { transform: rotate(360deg); }
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 @keyframes beamPulse {
-  0%, 100% { opacity: 0.78; }
-  50%      { opacity: 1; }
+
+  0%,
+  100% {
+    opacity: 0.78;
+  }
+
+  50% {
+    opacity: 1;
+  }
 }
 
 @keyframes statusPulse {
-  0%   { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.45); }
-  70%  { box-shadow: 0 0 0 7px rgba(74, 222, 128, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0); }
+  0% {
+    box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.45);
+  }
+
+  70% {
+    box-shadow: 0 0 0 7px rgba(74, 222, 128, 0);
+  }
+
+  100% {
+    box-shadow: 0 0 0 0 rgba(74, 222, 128, 0);
+  }
 }
 
 .skyline-track {
@@ -506,12 +564,26 @@
 }
 
 @media (max-width: 860px) {
-  .auth-frame { grid-template-columns: 1fr; max-width: 480px; }
-  .auth-showcase { display: none; }
-  .mobile-brand { display: flex; }
+  .auth-frame {
+    grid-template-columns: 1fr;
+    max-width: 480px;
+  }
+
+  .auth-showcase {
+    display: none;
+  }
+
+  .mobile-brand {
+    display: flex;
+  }
 }
 
 @media (max-width: 520px) {
-  .auth-shell { padding: 14px 12px; }
-  .auth-panel { padding: 22px 18px; }
+  .auth-shell {
+    padding: 14px 12px;
+  }
+
+  .auth-panel {
+    padding: 22px 18px;
+  }
 }

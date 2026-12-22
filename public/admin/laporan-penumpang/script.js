@@ -2,7 +2,10 @@
 import { $, esc, icon, api, num, formatTanggalPendek, hariIni, geserHari, callout, chipSumber, opsi } from '/shared/js/core.js';
 import { pasangLayout } from '/shared/js/layout.js';
 import { tabel } from '/shared/js/tabel.js';
-import { grafikGaris, grafikBatang } from '/shared/js/grafik.js';
+import { grafikGaris, grafikGarisPuncak, grafikBatang, grafikBatangTumpuk, grafikBatangGrup } from '/shared/js/grafik.js';
+
+let dataHalte = [];
+let arahUrutHalte = 'desc';
 
 const metrik = (label, nilai, ic, warna = '') => `<div class="metric">
   <div class="metric-icon ${warna}">${icon(ic)}</div>
@@ -19,16 +22,43 @@ function seriHarian(harian) {
   return hasil;
 }
 
-const rekap = baris => tabel(
-  ['ID', 'Nama', { label: 'MASUK', kelas: 'num' }, { label: 'KELUAR', kelas: 'num' }, { label: 'Total', kelas: 'num' }],
-  baris.map(r => [
-    esc(r.id), esc(r.nama),
-    { html: num(r.masuk), kelas: 'num' },
-    { html: num(r.keluar), kelas: 'num' },
-    { html: `<strong>${num(r.jumlah)}</strong>`, kelas: 'num' }
-  ]),
-  { kelasWrap: 'tinggi' }
-);
+/* Sumbu X jam sibuk: 05.00–21.00 (diperlebar jika ada tap di luar rentang itu). */
+function seriJam(perJam) {
+  const map = new Map(perJam.map(j => [Number(j.jam), Number(j.jumlah)]));
+  const jamAktif = perJam.filter(j => j.jumlah > 0).map(j => Number(j.jam));
+  const awal = Math.min(5, ...jamAktif);
+  const akhir = Math.max(21, ...jamAktif);
+  const seri = [];
+  for (let h = awal; h <= akhir; h++) {
+    seri.push({ label: `${String(h).padStart(2, '0')}.00`, nilai: map.get(h) || 0 });
+  }
+  return seri;
+}
+
+function renderRekapHalte() {
+  const q = $('#cari-halte').value.trim().toLowerCase();
+  const saring = dataHalte
+    .filter(h => !q || h.id.toLowerCase().includes(q) || h.nama.toLowerCase().includes(q))
+    .sort((a, b) => arahUrutHalte === 'desc' ? b.jumlah - a.jumlah : a.jumlah - b.jumlah);
+  const maks = Math.max(1, ...dataHalte.map(h => h.jumlah));
+  $('#rekap-halte').innerHTML = tabel(
+    ['ID', 'Nama Halte', { label: 'MASUK', kelas: 'num' }, { label: 'KELUAR', kelas: 'num' }, { label: 'TOTAL', kelas: 'num' }],
+    saring.map(r => [
+      esc(r.id),
+      esc(r.nama),
+      { html: num(r.masuk), kelas: 'num' },
+      { html: num(r.keluar), kelas: 'num' },
+      {
+        html: `<span class="total-bar-cell">
+          <span class="total-bar-track"><span class="total-bar-fill" style="display:block;width:${r.jumlah / maks * 100}%"></span></span>
+          <strong>${num(r.jumlah)}</strong>
+        </span>`,
+        kelas: 'num'
+      }
+    ]),
+    { kelasWrap: 'tinggi', pesanKosong: 'Tidak ada halte yang cocok dengan pencarian.' }
+  );
+}
 
 async function muat() {
   const qs = new URLSearchParams(Object.fromEntries(new FormData($('#filter'))));
@@ -45,16 +75,39 @@ async function muat() {
       metrik('Tap KELUAR (turun)', r.keluar, 'out', 'red'),
       metrik('Kartu unik', r.kartu_unik, 'card', 'purple')
     ].join('');
+
     $('#grafik-harian').innerHTML = grafikGaris(seriHarian(d.harian));
-    $('#grafik-koridor').innerHTML = grafikBatang(d.perKoridor.map(k => ({ label: k.nama, nilai: k.jumlah })));
-    const jamAktif = d.perJam.filter(j => j.jumlah > 0);
-    $('#grafik-jam').innerHTML = grafikBatang(
-      (jamAktif.length ? jamAktif : d.perJam).map(j => ({ label: `${String(j.jam).padStart(2, '0')}.00–${String(j.jam).padStart(2, '0')}.59`, nilai: j.jumlah })),
-      { batas: 24 }
+
+    // 1. Penumpang per Koridor — Stacked Horizontal Bar
+    $('#grafik-koridor').innerHTML = grafikBatangTumpuk(
+      d.perKoridor.map(k => ({ label: k.nama, masuk: k.masuk, keluar: k.keluar, jumlah: k.jumlah }))
     );
-    $('#grafik-halte').innerHTML = grafikBatang(d.perHalte.map(h => ({ label: h.nama, nilai: h.jumlah })));
-    $('#rekap-koridor').innerHTML = rekap(d.perKoridor);
-    $('#rekap-halte').innerHTML = rekap(d.perHalte);
+
+    // 2. Jam Sibuk — Line Chart (05.00–21.00) dengan highlight puncak
+    const jamData = seriJam(d.perJam);
+    const maxJam = Math.max(...jamData.map(j => j.nilai), 0);
+    const puncak = maxJam > 0 ? jamData.find(j => j.nilai === maxJam) : null;
+    $('#info-puncak').innerHTML = puncak
+      ? `<span class="peak-note">Puncak ${esc(puncak.label)} · ${num(puncak.nilai)} tap</span>`
+      : '05.00–21.00 WIB';
+    $('#info-puncak').className = '';
+    $('#grafik-jam').innerHTML = grafikGarisPuncak(jamData);
+
+    // 3. Halte Teramai — Horizontal Bar Chart dengan sorot Top 3
+    const halteUrut = [...d.perHalte].sort((a, b) => b.jumlah - a.jumlah);
+    $('#grafik-halte').innerHTML = grafikBatang(
+      halteUrut.map(h => ({ label: h.nama, nilai: h.jumlah })),
+      { batas: 8, sorotTop: 3 }
+    );
+
+    // 4. Rekap per Koridor — Grouped Horizontal Bar
+    $('#rekap-koridor').innerHTML = grafikBatangGrup(
+      d.perKoridor.map(k => ({ label: k.nama, masuk: k.masuk, keluar: k.keluar, jumlah: k.jumlah }))
+    );
+
+    // 5. Rekap per Halte — Data Table + Data Bars + search/sort
+    dataHalte = halteUrut;
+    renderRekapHalte();
   } catch (err) {
     $('#isi-laporan').hidden = true;
     $('#peringatan').innerHTML = callout('error', `<p><strong>${esc(err.message)}</strong></p>
@@ -89,6 +142,13 @@ async function mulai() {
     aturPreset(Number(b.dataset.preset));
     muat();
   }));
+  $('#cari-halte').addEventListener('input', renderRekapHalte);
+  $('#urut-halte').addEventListener('click', e => {
+    arahUrutHalte = arahUrutHalte === 'desc' ? 'asc' : 'desc';
+    e.currentTarget.dataset.arah = arahUrutHalte;
+    e.currentTarget.textContent = arahUrutHalte === 'desc' ? 'Total: Tertinggi ↓' : 'Total: Terendah ↑';
+    renderRekapHalte();
+  });
   muat();
 }
 

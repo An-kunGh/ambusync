@@ -2,7 +2,7 @@
 import { $, esc, icon, api, num, badge, badgeJenis, formatWaktu, formatTanggalPendek, hariIni, callout, chipSumber, bukaModal, memuat } from '/shared/js/core.js';
 import { pasangLayout } from '/shared/js/layout.js';
 import { tabel } from '/shared/js/tabel.js';
-import { grafikGaris, grafikBatang, hero } from '/shared/js/grafik.js';
+import { grafikGaris, daftarRanking, hero } from '/shared/js/grafik.js';
 
 let dataDashboard = null;
 
@@ -96,8 +96,8 @@ async function muatDashboard() {
       grafikGaris(d.harian.map(h => ({ label: formatTanggalPendek(h.tanggal), nilai: h.jumlah })), { interaktif: true }) +
       '<p class="grafik-petunjuk">Klik titik pada grafik untuk melihat detail harian.</p>';
     $('#grafik-koridor').innerHTML =
-      grafikBatang(d.perKoridor.map(k => ({ label: k.nama_koridor, nilai: k.jumlah })), { interaktif: true }) +
-      '<p class="grafik-petunjuk">Klik batang koridor untuk melihat detail.</p>';
+      daftarRanking(d.perKoridor.map(k => ({ label: k.nama_koridor, nilai: k.jumlah })), { batas: 4, interaktif: true }) +
+      '<p class="grafik-petunjuk">Klik koridor untuk melihat detail.</p>';
     $('#tabel-terbaru').innerHTML = tabel(
       ['ID Tap', 'ID Kartu', 'Halte', 'Waktu Tap', 'Jenis'],
       d.terbaru.map(t => [`<strong>${esc(t.id_tap)}</strong>`, esc(t.id_kartu), esc(t.nama_halte), esc(formatWaktu(t.waktu_tap)), badgeJenis(t.jenis_tap)]),

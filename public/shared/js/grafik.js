@@ -38,15 +38,130 @@ export function grafikGaris(data, { judul = 'Grafik jumlah tap', interaktif = fa
 }
 
 /* data: [{ label, nilai }] */
-export function grafikBatang(data, { batas = 8, warna = '', interaktif = false } = {}) {
+export function grafikBatang(data, { batas = 8, warna = '', interaktif = false, sorotTop = 0 } = {}) {
   if (!data.length) return kosong();
   const maks = Math.max(1, ...data.map(d => d.nilai));
   return `<div class="bar-list">${data.slice(0, batas).map((d, i) => {
+    const isTop = sorotTop > 0 && i < sorotTop;
+    const rank = sorotTop > 0 ? `<span class="rank-pill ${isTop ? 'top' : ''}">#${i + 1}</span>` : '';
     const attr = interaktif ? `data-idx="${i}" role="button" tabindex="0" title="Klik untuk detail ${esc(d.label)}"` : '';
-    return `<div class="bar-item ${interaktif ? 'klik' : ''}" ${attr}>
-      <span class="bar-name" title="${esc(d.label)}">${esc(d.label)}</span>
-      <div class="bar-track"><div class="bar-fill ${warna}" style="width:${d.nilai / maks * 100}%"></div></div>
+    return `<div class="bar-item ${interaktif ? 'klik' : ''} ${isTop ? 'is-top' : ''} ${sorotTop > 0 ? 'has-rank' : ''}" ${attr}>
+      <span class="bar-name" title="${esc(d.label)}">${rank}${esc(d.label)}</span>
+      <div class="bar-track"><div class="bar-fill ${warna} ${sorotTop > 0 && !isTop ? 'muted-bar' : ''}" style="width:${d.nilai / maks * 100}%"></div></div>
       <strong>${num(d.nilai)}</strong></div>`;
+  }).join('')}</div>`;
+}
+
+/* Stacked Horizontal Bar: data [{ label, masuk, keluar, jumlah }] */
+export function grafikBatangTumpuk(data, { batas = 12 } = {}) {
+  if (!data.length) return kosong();
+  const urut = [...data].sort((a, b) => b.jumlah - a.jumlah).slice(0, batas);
+  const maks = Math.max(1, ...urut.map(d => d.jumlah));
+  return `<div class="chart-legend">
+      <span><i class="leg-dot green"></i>MASUK</span>
+      <span><i class="leg-dot red"></i>KELUAR</span>
+    </div>
+    <div class="stacked-list">${urut.map(d => {
+      const pMasuk = (d.masuk / maks) * 100;
+      const pKeluar = (d.keluar / maks) * 100;
+      return `<div class="stacked-item" title="${esc(d.label)} — MASUK: ${num(d.masuk)}, KELUAR: ${num(d.keluar)}, Total: ${num(d.jumlah)}">
+        <div class="stacked-name">${esc(d.label)}</div>
+        <div class="stacked-row">
+          <div class="bar-track stacked">
+            <div class="bar-fill green" style="width:${pMasuk}%"></div>
+            <div class="bar-fill red" style="width:${pKeluar}%"></div>
+          </div>
+          <strong>${num(d.jumlah)}</strong>
+        </div>
+      </div>`;
+    }).join('')}</div>`;
+}
+
+/* Grouped Horizontal Bar: data [{ label, masuk, keluar, jumlah }] */
+export function grafikBatangGrup(data, { batas = 12 } = {}) {
+  if (!data.length) return kosong();
+  const urut = [...data].sort((a, b) => b.jumlah - a.jumlah).slice(0, batas);
+  const maks = Math.max(1, ...urut.flatMap(d => [d.masuk, d.keluar]));
+  return `<div class="chart-legend">
+      <span><i class="leg-dot green"></i>MASUK (naik)</span>
+      <span><i class="leg-dot red"></i>KELUAR (turun)</span>
+    </div>
+    <div class="grouped-list">${urut.map(d => `<div class="grouped-item">
+      <div class="grouped-head">
+        <span class="grouped-name" title="${esc(d.label)}">${esc(d.label)}</span>
+        <span class="grouped-total">Total <strong>${num(d.jumlah)}</strong></span>
+      </div>
+      <div class="grouped-row" title="MASUK: ${num(d.masuk)}">
+        <span class="grouped-cat green">MASUK</span>
+        <div class="bar-track"><div class="bar-fill green" style="width:${d.masuk / maks * 100}%"></div></div>
+        <strong>${num(d.masuk)}</strong>
+      </div>
+      <div class="grouped-row" title="KELUAR: ${num(d.keluar)}">
+        <span class="grouped-cat red">KELUAR</span>
+        <div class="bar-track"><div class="bar-fill red" style="width:${d.keluar / maks * 100}%"></div></div>
+        <strong>${num(d.keluar)}</strong>
+      </div>
+    </div>`).join('')}</div>`;
+}
+
+/* Line Chart dengan highlight nilai tertinggi: data [{ label, nilai }] */
+export function grafikGarisPuncak(data, { judul = 'Grafik jam sibuk' } = {}) {
+  if (!data.length) return kosong();
+  const W = 600, H = 240, L = 44, R = 18, T = 28, B = 34;
+  const maxVal = Math.max(...data.map(d => d.nilai), 0);
+  const puncak = Math.max(4, Math.ceil(maxVal / 4) * 4);
+  const idxPuncak = maxVal > 0 ? data.findIndex(d => d.nilai === maxVal) : -1;
+  const x = i => L + (W - L - R) * i / Math.max(1, data.length - 1);
+  const y = v => H - B - v / puncak * (H - T - B);
+  const titik = data.map((d, i) => `${x(i)},${y(d.nilai)}`).join(' ');
+  const langkahLabel = data.length > 10 ? 2 : 1;
+  const id = 'peak-area-' + Math.random().toString(36).slice(2, 8);
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(judul)}">
+    <defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#245cf5" stop-opacity=".22"/><stop offset="1" stop-color="#245cf5" stop-opacity=".02"/></linearGradient></defs>
+    ${Array.from({ length: 5 }, (_, i) => {
+      const v = puncak * i / 4;
+      return `<line class="grid-line" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L - 8}" y="${y(v) + 3}" text-anchor="end">${num(v)}</text>`;
+    }).join('')}
+    <polygon points="${L},${H - B} ${titik} ${x(data.length - 1)},${H - B}" fill="url(#${id})"/>
+    <polyline points="${titik}" stroke="#245cf5" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    ${data.map((d, i) => {
+      const cx = x(i), cy = y(d.nilai);
+      const isPeak = i === idxPuncak;
+      const showLabel = i === 0 || i === data.length - 1 || i % langkahLabel === 0;
+      const anchor = i === 0 ? 'start' : i === data.length - 1 ? 'end' : 'middle';
+      const label = showLabel ? `<text x="${cx}" y="${H - 10}" text-anchor="${anchor}" ${isPeak ? 'style="fill:#a45d08;font-weight:700;"' : ''}>${esc(d.label)}</text>` : '';
+      const marker = isPeak
+        ? `<circle cx="${cx}" cy="${cy}" r="9" fill="rgba(223,138,33,.20)"/>
+           <circle cx="${cx}" cy="${cy}" r="5" fill="#df8a21" stroke="#fff" stroke-width="2"><title>Puncak ${esc(d.label)}: ${num(d.nilai)} tap</title></circle>
+           <text x="${cx}" y="${Math.max(12, cy - 13)}" text-anchor="middle" style="fill:#a45d08;font-weight:800;font-size:10.5px;">${num(d.nilai)}</text>`
+        : `<circle cx="${cx}" cy="${cy}" r="3.4" fill="#fff" stroke="#245cf5" stroke-width="2"><title>${esc(d.label)}: ${num(d.nilai)} tap</title></circle>`;
+      return marker + label;
+    }).join('')}
+  </svg>`;
+}
+
+/* Daftar ranking minimalis: data [{ label, nilai }] */
+export function daftarRanking(data, { batas = 4, interaktif = false } = {}) {
+  if (!data.length) return kosong();
+  const urut = [...data].slice(0, batas);
+  const total = data.reduce((a, b) => a + Number(b.nilai || 0), 0) || 1;
+  const kelasPosisi = ['rank-1', 'rank-2', 'rank-3'];
+  const labelPosisi = ['1', '2', '3'];
+  return `<div class="ranking-list">${urut.map((d, i) => {
+    const persen = ((Number(d.nilai || 0) / total) * 100).toFixed(1);
+    const attr = interaktif ? `data-idx="${i}" role="button" tabindex="0" title="Klik untuk detail ${esc(d.label)}"` : '';
+    const rk = kelasPosisi[i] || 'rank-n';
+    return `<div class="ranking-item ${rk} ${interaktif ? 'klik' : ''}" ${attr}>
+      <span class="ranking-badge" aria-label="Peringkat ${i + 1}">${labelPosisi[i] || (i + 1)}</span>
+      <div class="ranking-info">
+        <strong class="ranking-name">${esc(d.label)}</strong>
+        <small>${persen}% dari total tap</small>
+      </div>
+      <div class="ranking-value">
+        <strong>${num(d.nilai)}</strong>
+        <small>tap</small>
+      </div>
+    </div>`;
   }).join('')}</div>`;
 }
 

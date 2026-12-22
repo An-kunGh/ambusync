@@ -39,7 +39,7 @@ a.metric:hover .metric-label { color: var(--blue); }
 
 /* ---------- Grafik ---------- */
 .chart { width: 100%; height: auto; display: block; min-height: 165px; }
-.chart text { font: 10px Inter, "Segoe UI", Arial, sans-serif; fill: #6c7891; }
+.chart text { font: 10px "SF Pro Text", -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro", "Helvetica Neue", "Segoe UI", Arial, sans-serif; fill: #6c7891; }
 .chart .grid-line { stroke: #e3eaf5; stroke-width: 1; }
 .bar-list { display: grid; gap: 13px; padding: 8px 0; }
 .bar-item { display: grid; grid-template-columns: 175px minmax(0, 1fr) 56px; align-items: center; gap: 10px; font-size: 12.5px; }
@@ -102,7 +102,7 @@ a.metric:hover .metric-label { color: var(--blue); }
 .notice-block { padding: 14px 16px; background: #f2f5fb; border: 1px solid #e2e8f2; border-radius: 10px; color: var(--muted); font-size: 12.5px; }
 
 /* ---------- Blok perintah terminal ---------- */
-.cmd { display: flex; align-items: center; gap: 8px; background: #14254a; color: #e8efff; border-radius: 10px; padding: 10px 10px 10px 14px; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; overflow-x: auto; box-shadow: 0 3px 10px rgba(20, 37, 74, .18); }
+.cmd { display: flex; align-items: center; gap: 8px; background: #14254a; color: #e8efff; border-radius: 10px; padding: 10px 10px 10px 14px; font-family: "SF Mono", SFMono-Regular, ui-monospace, Menlo, Consolas, monospace; font-size: 12px; overflow-x: auto; box-shadow: 0 3px 10px rgba(20, 37, 74, .18); }
 .cmd code { flex: 1; white-space: pre; }
 .cmd button { border: 0; background: var(--blue); color: #fff; border-radius: 7px; padding: 5px 10px; font-size: 11px; font-weight: 700; font-family: inherit; transition: background .16s; }
 .cmd button:hover { background: var(--blue-dark); }

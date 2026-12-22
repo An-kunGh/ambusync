@@ -4,12 +4,12 @@
 .switchline:has(input:checked) { background: #e5eeff; color: var(--blue-dark); }
 .switchline input { accent-color: var(--blue); width: 16px; height: 16px; }
 .jumlah-tabel { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin: 4px 0 14px; }
-.jumlah-tabel div { background: #f2f5fb; border-left: 3px solid var(--blue); border-radius: 10px; padding: 11px 8px; text-align: center; box-shadow: 0 2px 6px rgba(20, 37, 74, .04); }
+.jumlah-tabel div { background: #f2f5fb; border: 1px solid #e2e8f2; border-radius: 10px; padding: 11px 8px; text-align: center; box-shadow: 0 2px 6px rgba(20, 37, 74, .04); }
 .jumlah-tabel span { display: block; font-size: 10px; font-weight: 750; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
 .jumlah-tabel strong { font-size: 18px; font-weight: 800; color: var(--navy); font-variant-numeric: tabular-nums; }
-.node-offline { padding: 22px 20px; color: var(--red); font-size: 13px; background: #fff6f7; border-left: 4px solid var(--red); }
+.node-offline { padding: 22px 20px; color: var(--red); font-size: 13px; background: #fff6f7; }
 .hasil-node { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-.hasil-node > div { background: #f2f5fb; border-left: 4px solid var(--blue); border-radius: 12px; padding: 14px 16px; box-shadow: 0 2px 8px rgba(20, 37, 74, .05); }
+.hasil-node > div { background: #f2f5fb; border: 1px solid #e2e8f2; border-radius: 12px; padding: 14px 16px; box-shadow: 0 2px 8px rgba(20, 37, 74, .05); }
 .hasil-node strong { display: block; margin-bottom: 6px; color: var(--navy); font-size: 14px; font-weight: 800; }
 @media (max-width: 760px) {
   .jumlah-tabel { grid-template-columns: repeat(3, minmax(0, 1fr)); }

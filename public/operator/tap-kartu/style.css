@@ -46,9 +46,9 @@
 
 /* ---------- Daftar tap terbaru ---------- */
 .tap-list { padding: 4px 20px 14px; }
-.tap-item { display: flex; gap: 11px; align-items: center; padding: 11px 12px; margin-bottom: 8px; background: #f4f7fc; border-left: 4px solid var(--blue); border-radius: 10px; }
+.tap-item { display: flex; gap: 11px; align-items: center; padding: 11px 12px; margin-bottom: 8px; background: #f4f7fc; border: 1px solid #e2e8f2; border-radius: 10px; }
 .tap-item:last-child { margin-bottom: 0; }
-.tap-item.baru { background: #eefaf3; border-left-color: var(--green); }
+.tap-item.baru { background: #eefaf3; border-color: #c2e8d6; }
 .tap-item .metric-icon { width: 32px; height: 32px; border-radius: 9px; }
 .tap-info { flex: 1; min-width: 0; }
 .tap-info strong { display: block; font-size: 13px; }

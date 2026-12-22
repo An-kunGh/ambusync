@@ -2,3 +2,7 @@
 .pilih-periode { border: 1.5px solid #c5d1e3; border-radius: 9px; padding: 6px 12px; font-size: 12px; font-weight: 650; min-height: 36px; background: #fff; color: var(--navy); transition: border-color .18s; }
 .pilih-periode:focus { border-color: var(--blue); outline: none; }
 .ringkas-sinkron { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; padding: 11px 13px; border-radius: 10px; background: #f2f5fb; gap: 8px; flex-wrap: wrap; }
+a.status-row { color: var(--ink); text-decoration: none; cursor: pointer; transition: background .16s, box-shadow .16s; }
+a.status-row:hover { background: #e8f0ff; box-shadow: 0 4px 12px rgba(20, 37, 74, .08); }
+.grafik-petunjuk { font-size: 11px; color: var(--muted); margin: 4px 0 0; }
+#tabel-terbaru tbody tr { cursor: pointer; }

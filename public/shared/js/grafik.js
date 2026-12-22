@@ -4,7 +4,7 @@
 import { esc, num, kosong } from './core.js';
 
 /* data: [{ label, nilai }] */
-export function grafikGaris(data, { judul = 'Grafik jumlah tap' } = {}) {
+export function grafikGaris(data, { judul = 'Grafik jumlah tap', interaktif = false } = {}) {
   if (!data.length) return kosong();
   const W = 600, H = 225, L = 43, R = 12, T = 15, B = 31;
   const puncak = Math.max(4, Math.ceil(Math.max(...data.map(d => d.nilai), 0) / 4) * 4);
@@ -13,7 +13,7 @@ export function grafikGaris(data, { judul = 'Grafik jumlah tap' } = {}) {
   const titik = data.map((d, i) => `${x(i)},${y(d.nilai)}`).join(' ');
   const langkahLabel = Math.ceil(data.length / 8);
   const id = 'area-' + Math.random().toString(36).slice(2, 8);
-  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(judul)}">
+  return `<svg class="chart ${interaktif ? 'interaktif' : ''}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(judul)}">
     <defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#4b8aff" stop-opacity=".27"/><stop offset="1" stop-color="#4b8aff" stop-opacity=".03"/></linearGradient></defs>
     ${Array.from({ length: 5 }, (_, i) => {
       const v = puncak * i / 4;
@@ -21,19 +21,33 @@ export function grafikGaris(data, { judul = 'Grafik jumlah tap' } = {}) {
     }).join('')}
     <polygon points="${L},${H - B} ${titik} ${x(data.length - 1)},${H - B}" fill="url(#${id})"/>
     <polyline points="${titik}" stroke="#2465f5" stroke-width="2.5" fill="none" stroke-linejoin="round"/>
-    ${data.map((d, i) => `<circle cx="${x(i)}" cy="${y(d.nilai)}" r="3.5" fill="#fff" stroke="#2465f5" stroke-width="2"><title>${esc(d.label)}: ${num(d.nilai)} tap</title></circle>
-      ${i === data.length - 1 || (i % langkahLabel === 0 && data.length - 1 - i >= langkahLabel) ? `<text x="${x(i)}" y="${H - 8}" text-anchor="${i === 0 ? 'start' : i === data.length - 1 ? 'end' : 'middle'}">${esc(d.label)}</text>` : ''}`).join('')}
+    ${data.map((d, i) => {
+      const cx = x(i), cy = y(d.nilai);
+      const label = i === data.length - 1 || (i % langkahLabel === 0 && data.length - 1 - i >= langkahLabel)
+        ? `<text x="${cx}" y="${H - 8}" text-anchor="${i === 0 ? 'start' : i === data.length - 1 ? 'end' : 'middle'}">${esc(d.label)}</text>` : '';
+      if (!interaktif) {
+        return `<circle cx="${cx}" cy="${cy}" r="3.5" fill="#fff" stroke="#2465f5" stroke-width="2"><title>${esc(d.label)}: ${num(d.nilai)} tap</title></circle>${label}`;
+      }
+      return `<g class="titik-klik" data-idx="${i}" role="button" tabindex="0" aria-label="Detail ${esc(d.label)}: ${num(d.nilai)} tap">
+        <title>${esc(d.label)}: ${num(d.nilai)} tap (klik untuk detail)</title>
+        <circle class="titik-hit" cx="${cx}" cy="${cy}" r="14" fill="transparent"/>
+        <circle class="titik-dot" cx="${cx}" cy="${cy}" r="4.2" fill="#fff" stroke="#2465f5" stroke-width="2.2"/>
+      </g>${label}`;
+    }).join('')}
   </svg>`;
 }
 
 /* data: [{ label, nilai }] */
-export function grafikBatang(data, { batas = 8, warna = '' } = {}) {
+export function grafikBatang(data, { batas = 8, warna = '', interaktif = false } = {}) {
   if (!data.length) return kosong();
   const maks = Math.max(1, ...data.map(d => d.nilai));
-  return `<div class="bar-list">${data.slice(0, batas).map(d => `<div class="bar-item">
+  return `<div class="bar-list">${data.slice(0, batas).map((d, i) => {
+    const attr = interaktif ? `data-idx="${i}" role="button" tabindex="0" title="Klik untuk detail ${esc(d.label)}"` : '';
+    return `<div class="bar-item ${interaktif ? 'klik' : ''}" ${attr}>
       <span class="bar-name" title="${esc(d.label)}">${esc(d.label)}</span>
       <div class="bar-track"><div class="bar-fill ${warna}" style="width:${d.nilai / maks * 100}%"></div></div>
-      <strong>${num(d.nilai)}</strong></div>`).join('')}</div>`;
+      <strong>${num(d.nilai)}</strong></div>`;
+  }).join('')}</div>`;
 }
 
 export function hero(judul, deskripsi, aksi = '') {

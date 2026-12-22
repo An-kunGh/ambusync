@@ -47,6 +47,23 @@ async function muat() {
   }
 }
 
+function terapkanQueryUrl() {
+  const p = new URLSearchParams(location.search);
+  for (const k of ['kartu', 'tanggal', 'koridor', 'jenis']) {
+    if (p.has(k)) {
+      const el = $('#' + k);
+      if (el) el.value = p.get(k);
+    }
+  }
+  isiPilihanHalte();
+  if (p.has('halte')) $('#halte').value = p.get('halte');
+}
+
+function sinkronQueryUrl() {
+  const qs = new URLSearchParams(filterSaatIni()).toString();
+  history.replaceState(null, '', qs ? `${location.pathname}?${qs}` : location.pathname);
+}
+
 async function mulai() {
   await pasangLayout();
   try {
@@ -58,9 +75,11 @@ async function mulai() {
     // Pilihan filter gagal dimuat; tabel tetap dicoba.
   }
 
+  terapkanQueryUrl();
+
   $('#koridor').addEventListener('change', isiPilihanHalte);
-  $('#filter').addEventListener('submit', e => { e.preventDefault(); halaman = 1; muat(); });
-  $('#reset').addEventListener('click', () => { $('#filter').reset(); isiPilihanHalte(); halaman = 1; muat(); });
+  $('#filter').addEventListener('submit', e => { e.preventDefault(); halaman = 1; sinkronQueryUrl(); muat(); });
+  $('#reset').addEventListener('click', () => { $('#filter').reset(); isiPilihanHalte(); halaman = 1; sinkronQueryUrl(); muat(); });
   $('#paginasi').addEventListener('click', e => {
     const b = e.target.closest('[data-hal]');
     if (!b || b.disabled) return;

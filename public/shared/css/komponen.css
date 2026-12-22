@@ -6,8 +6,11 @@
 /* ---------- Kartu metrik (gradient border ala BusGo) ---------- */
 .metrics { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 15px; margin-bottom: 20px; }
 .metrics.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.metric { border: 2px solid transparent; background: linear-gradient(#fff, #fff) padding-box, var(--grad-card) border-box; box-shadow: var(--shadow); border-radius: var(--radius); padding: 16px 15px; min-width: 0; display: flex; align-items: center; gap: 12px; transition: transform .18s ease, box-shadow .18s ease; }
+.metric { border: 1px solid var(--line); background: #fff; box-shadow: var(--shadow); border-radius: var(--radius); padding: 16px 15px; min-width: 0; display: flex; align-items: center; gap: 12px; color: var(--ink); text-decoration: none; transition: transform .18s ease, box-shadow .18s ease; }
 .metric:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(20, 37, 74, .12); }
+a.metric { cursor: pointer; }
+a.metric:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+a.metric:hover .metric-label { color: var(--blue); }
 .metric-label { font-size: 11px; color: var(--muted); line-height: 1.25; font-weight: 650; }
 .metric-value { font-size: 25px; letter-spacing: -.75px; line-height: 1.15; font-weight: 800; margin-top: 4px; color: var(--navy); font-variant-numeric: tabular-nums; }
 .metric-note { color: var(--muted); font-size: 10px; margin-top: 4px; }
@@ -46,6 +49,19 @@
 .bar-fill.green { background: linear-gradient(90deg, #087c50, #20a86a); }
 .bar-fill.red { background: linear-gradient(90deg, #bc3545, #e36f7a); }
 .bar-item strong { text-align: right; font-variant-numeric: tabular-nums; color: var(--navy); }
+.bar-item.klik { cursor: pointer; padding: 6px 8px; margin: 0 -8px; border-radius: 10px; transition: background .16s ease; }
+.bar-item.klik:hover, .bar-item.klik:focus-visible { background: #edf3ff; outline: none; }
+.bar-item.klik:hover .bar-name { color: var(--blue); }
+.chart .titik-klik { cursor: pointer; outline: none; }
+.chart .titik-klik .titik-dot { transition: r .15s ease, fill .15s ease; }
+.chart .titik-klik:hover .titik-dot, .chart .titik-klik:focus-visible .titik-dot { r: 6.5; fill: #2465f5; stroke: #fff; }
+.chart .titik-klik:hover .titik-hit { fill: rgba(36, 92, 245, .14); }
+.detail-kpi { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+.detail-kpi > div { background: #f2f5fb; border: 1px solid #e2e8f2; border-radius: 10px; padding: 11px 13px; }
+.detail-kpi > div.green { background: var(--green-bg); border-color: #c2e8d6; }
+.detail-kpi > div.red { background: var(--red-bg); border-color: #f4cfd4; }
+.detail-kpi span { display: block; font-size: 11px; color: var(--muted); font-weight: 600; }
+.detail-kpi strong { font-size: 20px; font-weight: 800; color: var(--navy); font-variant-numeric: tabular-nums; }
 
 /* ---------- Hero (banner gradasi desktop ala BusGo Search header) ---------- */
 .hero { position: relative; overflow: hidden; border-radius: 20px; min-height: 168px; display: flex; align-items: center; margin-bottom: 22px; background: linear-gradient(115deg, #1745cb 0%, #245cf5 55%, #78b0e6 100%); color: #fff; padding: 30px 34px; box-shadow: 0 12px 30px rgba(23, 69, 203, .22); isolation: isolate; }
@@ -65,7 +81,7 @@
 .db-card .metric-icon { width: 46px; height: 46px; border-radius: 11px; }
 .db-card .badges { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
 .replication-stats { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
-.replication-stats > div { padding: 14px 12px; background: #f2f5fb; border-left: 4px solid var(--blue); border-radius: 10px; min-width: 0; box-shadow: 0 2px 8px rgba(20, 37, 74, .04); }
+.replication-stats > div { padding: 14px 12px; background: #f2f5fb; border: 1px solid #e2e8f2; border-radius: 10px; min-width: 0; box-shadow: 0 2px 8px rgba(20, 37, 74, .04); }
 .replication-stats span { display: block; color: var(--muted); font-size: 11px; font-weight: 600; margin-bottom: 6px; }
 .replication-stats strong { font-size: 20px; letter-spacing: -.45px; font-weight: 800; color: var(--navy); font-variant-numeric: tabular-nums; }
 
@@ -83,7 +99,7 @@
 .profile-card { display: flex; gap: 16px; align-items: center; padding: 22px 20px; border-bottom: 1.5px solid #edf1f8; background: var(--grad-surface); }
 .profile-card h2 { margin: 0; font-size: 20px; font-weight: 800; color: var(--navy); overflow-wrap: anywhere; }
 .profile-card p { margin: 3px 0 6px; color: var(--muted); font-size: 12.5px; }
-.notice-block { padding: 14px 16px; background: #f2f5fb; border-left: 4px solid var(--blue); border-radius: 10px; color: var(--muted); font-size: 12.5px; }
+.notice-block { padding: 14px 16px; background: #f2f5fb; border: 1px solid #e2e8f2; border-radius: 10px; color: var(--muted); font-size: 12.5px; }
 
 /* ---------- Blok perintah terminal ---------- */
 .cmd { display: flex; align-items: center; gap: 8px; background: #14254a; color: #e8efff; border-radius: 10px; padding: 10px 10px 10px 14px; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; overflow-x: auto; box-shadow: 0 3px 10px rgba(20, 37, 74, .18); }

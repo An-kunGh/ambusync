@@ -24,19 +24,86 @@
 
     <div id="peringatan"></div>
 
-    <section class="panel">
-      <div class="panel-header">
-        <h2><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="18" r="3"/><circle cx="19" cy="6" r="3"/><path d="M8 18h4a4 4 0 0 0 4-4v-1a4 4 0 0 0-4-4H8a2 2 0 0 1 0-4h8"/></svg>Daftar koridor</h2>
-        <span id="sumber"></span>
-      </div>
-      <div class="filters">
-        <div class="field search">
-          <label for="cari">Pencarian</label>
-          <input id="cari" type="search" placeholder="Cari ID atau nama koridor…">
+    <div class="koridor-layout">
+      <section class="panel map-panel" aria-labelledby="judul-peta">
+        <div class="panel-header">
+          <h2 id="judul-peta">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l5-3 8 3 5-3v15l-5 3-8-3-5 3V6Z"/><path d="M8 3v15m8-12v15"/></svg>
+            Peta rute koridor Semarang
+          </h2>
+          <span class="map-status">Visualisasi rute</span>
         </div>
-      </div>
-      <div id="tabel"></div>
-    </section>
+        <div class="map-layout">
+          <div class="city-map" id="city-map">
+            <svg viewBox="0 0 760 360" role="img" aria-label="Peta visual empat koridor BRT Kota Semarang beserta titik pemberhentian halte">
+              <defs>
+                <pattern id="map-grid" width="38" height="38" patternUnits="userSpaceOnUse">
+                  <path d="M38 0H0V38" fill="none" stroke="#dfe7f1" stroke-width="1"/>
+                </pattern>
+                <filter id="map-shadow" x="-20%" y="-20%" width="140%" height="140%">
+                  <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#14254a" flood-opacity=".18"/>
+                </filter>
+              </defs>
+              <rect width="760" height="360" rx="12" fill="#edf3f8"/>
+              <rect width="760" height="360" rx="12" fill="url(#map-grid)" opacity=".72"/>
+
+              <path d="M0 292 C105 270 168 288 254 264 C348 238 418 254 512 224 C610 192 684 208 760 176 L760 360 L0 360Z" fill="#dceadc"/>
+              <path d="M0 0H760V54C657 68 570 58 493 76C397 98 330 66 240 82C143 100 72 82 0 102Z" fill="#d8e7f4"/>
+              <path d="M0 42 C75 58 113 77 186 66 C270 53 351 92 438 82 C540 70 637 92 760 59" fill="none" stroke="#b7d1ea" stroke-width="19" opacity=".8"/>
+              <text x="682" y="62" class="map-sea">Laut Jawa</text>
+
+              <g class="minor-roads">
+                <path d="M75 112L670 300M128 326L535 65M214 48L322 300M420 46L266 325M608 54L552 308M42 208L715 126M96 285L685 178"/>
+                <path d="M35 155C162 145 223 192 340 182C451 172 581 116 725 138M74 62C155 135 186 238 250 330M520 42C470 130 510 240 630 335"/>
+              </g>
+
+              <g class="district-labels">
+                <text x="88" y="116">NGALIYAN</text>
+                <text x="285" y="102">SEMARANG BARAT</text>
+                <text x="510" y="117">SEMARANG UTARA</text>
+                <text x="128" y="234">MIJEN</text>
+                <text x="320" y="190">SEMARANG TENGAH</text>
+                <text x="565" y="224">GAYAMSARI</text>
+                <text x="376" y="300">SEMARANG SELATAN</text>
+                <text x="602" y="318">PEDURUNGAN</text>
+              </g>
+
+              <g class="route route-1" data-route="1">
+                <polyline points="70,92 122,126 168,142 218,158 278,176 340,184 410,188 482,204 550,230 626,268"/>
+              </g>
+              <g class="route route-2" data-route="2">
+                <polyline points="682,74 632,112 580,132 522,154 462,174 402,200 338,224 278,246 220,278 154,310"/>
+              </g>
+              <g class="route route-3" data-route="3">
+                <polyline points="660,54 590,88 512,104 444,118 382,150 328,172 260,202 198,218 140,250 82,286"/>
+              </g>
+              <g class="route route-4" data-route="4">
+                <polyline points="106,66 158,94 208,124 262,146 318,158 376,182 430,210 486,238 548,270 626,308"/>
+              </g>
+              <g id="map-stops"></g>
+            </svg>
+          </div>
+          <aside class="route-legend" aria-label="Legenda koridor">
+            <h3>4 Koridor Aktif</h3>
+            <div id="legend-rute"></div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <h2><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="18" r="3"/><circle cx="19" cy="6" r="3"/><path d="M8 18h4a4 4 0 0 0 4-4v-1a4 4 0 0 0-4-4H8a2 2 0 0 1 0-4h8"/></svg>Daftar koridor</h2>
+          <span id="sumber"></span>
+        </div>
+        <div class="filters">
+          <div class="field search">
+            <label for="cari">Pencarian</label>
+            <input id="cari" type="search" placeholder="Cari ID atau nama koridor…">
+          </div>
+        </div>
+        <div id="tabel"></div>
+      </section>
+    </div>
 
     <p class="footer-note">amBUSync · BRT Kota Semarang · Kelompok 3</p>
   </main>

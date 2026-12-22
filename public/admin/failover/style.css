@@ -1,6 +1,9 @@
 /* Failover: daftar langkah bernomor (kartu aksen kiri ala BusGo TicketModal). */
 .langkah { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; counter-reset: langkah; }
-.langkah > li { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: 14px; padding: 16px 18px; background: #f3f6fc; border: 1px solid #e2e8f2; border-radius: 12px; align-items: start; box-shadow: 0 2px 8px rgba(20, 37, 74, .05); }
+.langkah > li { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: 14px; padding: 16px 18px; background: #f3f6fc; border: 1px solid #e2e8f2; border-radius: 12px; align-items: start; box-shadow: 0 2px 8px rgba(20, 37, 74, .05); animation: animFadeUp 0.38s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.langkah > li:nth-child(2) { animation-delay: 0.06s; }
+.langkah > li:nth-child(3) { animation-delay: 0.12s; }
+.langkah > li:nth-child(4) { animation-delay: 0.18s; }
 .langkah > li.selesai { border-color: #c2e8d6; background: #f2fbf6; }
 .langkah .nomor { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; font-weight: 800; font-size: 13px; background: var(--grad-brand); color: #fff; box-shadow: 0 3px 8px rgba(36, 92, 245, .24); }
 .langkah .selesai .nomor, .langkah li.selesai .nomor { background: linear-gradient(135deg, #087c50, #19a974); color: #fff; box-shadow: 0 3px 8px rgba(8, 124, 80, .24); }

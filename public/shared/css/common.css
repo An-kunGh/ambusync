@@ -398,6 +398,58 @@ code, .mono { font-family: "SF Mono", SFMono-Regular, ui-monospace, Menlo, Conso
   .bottom-nav a { color: #6b7890; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; padding: 7px 2px; border-radius: 10px; min-height: 52px; }
   .bottom-nav a.active { color: #fff; font-weight: 700; background: var(--blue); }
 }
+/* ---------- Animasi global (semua halaman) ---------- */
+@keyframes animFadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes animFadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes animScaleIn {
+  from { opacity: 0; transform: scale(0.96) translateY(8px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.page-heading { animation: animFadeUp 0.38s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.main > .panel,
+.main > div > .panel,
+.main > .grid > .panel,
+.main > div > .grid > .panel,
+.server-grid > .panel {
+  animation: animFadeUp 0.44s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.main > .grid > .panel:nth-child(2),
+.main > div > .grid > .panel:nth-child(2),
+.server-grid > .panel:nth-child(2) { animation-delay: 0.08s; }
+.main > .panel:nth-of-type(2) { animation-delay: 0.10s; }
+.main > .panel:nth-of-type(3) { animation-delay: 0.16s; }
+.main > .grid.bottom > .panel:nth-child(1) { animation-delay: 0.14s; }
+.main > .grid.bottom > .panel:nth-child(2) { animation-delay: 0.20s; }
+
+.callout { animation: animFadeUp 0.32s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.center-panel { animation: animScaleIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+.status-row {
+  animation: animFadeUp 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition: background 0.16s ease, box-shadow 0.16s ease, transform 0.14s ease;
+}
+.status-row:nth-child(2) { animation-delay: 0.06s; }
+.status-row:nth-child(3) { animation-delay: 0.12s; }
+a.status-row:hover { transform: translateY(-1px); }
+
+.timeline-item { animation: animFadeIn 0.32s ease both; }
+.timeline-item:nth-child(1) { animation-delay: 0.04s; }
+.timeline-item:nth-child(2) { animation-delay: 0.09s; }
+.timeline-item:nth-child(3) { animation-delay: 0.14s; }
+.timeline-item:nth-child(4) { animation-delay: 0.19s; }
+.timeline-item:nth-child(5) { animation-delay: 0.24s; }
+
+.modal-layer:not([hidden]) { animation: animFadeIn 0.18s ease both; }
+.modal-box { animation: animScaleIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.toast:not([hidden]) { animation: animFadeUp 0.26s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }

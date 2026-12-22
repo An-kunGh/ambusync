@@ -6,7 +6,7 @@
 /* ---------- Panggung kartu + pembaca (gradasi sky-blue ala BusGo Search) ---------- */
 .reader-stage { display: flex; align-items: center; justify-content: center; gap: 32px; padding: 28px 18px 30px; margin-bottom: 18px; border-radius: 16px; background: linear-gradient(180deg, #dceafb 0%, #f4f8ff 100%); border: 1.5px solid #cfe0f6; min-height: 240px; overflow: hidden; }
 
-.kartu-visual { width: 210px; height: 132px; border-radius: 13px; padding: 14px 15px; color: #fff; display: flex; flex-direction: column; justify-content: space-between; background: linear-gradient(135deg, #1b4ddb 0%, #245cf5 55%, #4b9dfb 100%); box-shadow: 0 12px 28px rgba(23, 69, 203, .28); transform: rotate(-6deg); transition: transform .45s cubic-bezier(.2, .8, .2, 1), box-shadow .45s; flex-shrink: 0; }
+.kartu-visual { width: 210px; height: 132px; border-radius: 13px; padding: 14px 15px; color: #fff; display: flex; flex-direction: column; justify-content: space-between; background: linear-gradient(135deg, #1b4ddb 0%, #245cf5 55%, #4b9dfb 100%); box-shadow: 0 12px 28px rgba(23, 69, 203, .28); transform: rotate(-6deg); transition: transform .75s cubic-bezier(.22, 1, .36, 1), box-shadow .75s ease; flex-shrink: 0; }
 .kartu-visual.kosong { filter: grayscale(.65); opacity: .7; }
 .kartu-visual.menempel { transform: translateX(46px) rotate(0deg) scale(.96); box-shadow: 0 4px 12px rgba(23, 69, 203, .3); }
 .kv-atas, .kv-bawah { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 10px; opacity: .92; }
@@ -46,7 +46,11 @@
 
 /* ---------- Daftar tap terbaru ---------- */
 .tap-list { padding: 4px 20px 14px; }
-.tap-item { display: flex; gap: 11px; align-items: center; padding: 11px 12px; margin-bottom: 8px; background: #f4f7fc; border: 1px solid #e2e8f2; border-radius: 10px; }
+.tap-item { display: flex; gap: 11px; align-items: center; padding: 11px 12px; margin-bottom: 8px; background: #f4f7fc; border: 1px solid #e2e8f2; border-radius: 10px; animation: animFadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.tap-item:nth-child(2) { animation-delay: 0.08s; }
+.tap-item:nth-child(3) { animation-delay: 0.16s; }
+.tap-item:nth-child(4) { animation-delay: 0.24s; }
+.tap-item:nth-child(5) { animation-delay: 0.32s; }
 .tap-item:last-child { margin-bottom: 0; }
 .tap-item.baru { background: #eefaf3; border-color: #c2e8d6; }
 .tap-item .metric-icon { width: 32px; height: 32px; border-radius: 9px; }
@@ -73,3 +77,10 @@
 @media (prefers-reduced-motion: reduce) {
   .kartu-visual, .kartu-visual.menempel { transform: none; }
 }
+
+/* ---------- Perlambat sedikit animasi khusus halaman Tap Kartu ---------- */
+.tap-grid > .panel { animation: animFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both; }
+.kolom-kanan > .panel { animation: animFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.20s both; }
+.kolom-kanan > .panel:nth-child(2) { animation-delay: 0.32s; }
+.kolom-kanan > .panel:nth-child(3) { animation-delay: 0.44s; }
+.reader-stage { animation: animFadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.14s both; }

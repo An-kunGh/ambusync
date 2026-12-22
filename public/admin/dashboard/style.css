@@ -22,3 +22,12 @@ a.status-row:hover { background: #e8f0ff; box-shadow: 0 4px 12px rgba(20, 37, 74
 .ranking-value { text-align: right; flex-shrink: 0; }
 .ranking-value strong { display: block; font-size: 17px; font-weight: 800; color: var(--navy); font-variant-numeric: tabular-nums; line-height: 1.15; }
 .ranking-value small { font-size: 10.5px; color: var(--muted); }
+
+/* ---------- Animasi khusus Dashboard (umum ada di /shared/css) ---------- */
+#grafik-koridor .ranking-item {
+  animation: animFadeUp 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+#grafik-koridor .ranking-item:nth-child(1) { animation-delay: 0.10s; }
+#grafik-koridor .ranking-item:nth-child(2) { animation-delay: 0.16s; }
+#grafik-koridor .ranking-item:nth-child(3) { animation-delay: 0.22s; }
+#grafik-koridor .ranking-item:nth-child(4) { animation-delay: 0.28s; }

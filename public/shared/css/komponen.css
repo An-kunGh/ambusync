@@ -136,3 +136,66 @@ a.metric:hover .metric-label { color: var(--blue); }
   .replication-stats { grid-template-columns: repeat(2, 1fr); }
   .replication-stats strong { font-size: 18px; }
 }
+
+/* ---------- Animasi komponen bersama (semua halaman) ---------- */
+@keyframes animLineReveal {
+  from { clip-path: inset(0 100% 0 0); opacity: 0.4; }
+  to   { clip-path: inset(0 0 0 0); opacity: 1; }
+}
+@keyframes animBarGrow {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+@keyframes animHeroArt {
+  from { opacity: 0; transform: translateX(26px); }
+  to   { opacity: 0.94; transform: translateX(0); }
+}
+
+.hero { animation: animFadeUp 0.46s cubic-bezier(0.22, 1, 0.36, 1) 0.04s both; }
+.hero-art { animation: animHeroArt 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both; }
+
+.metrics .metric { animation: animFadeUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.metrics .metric:nth-child(1) { animation-delay: 0.04s; }
+.metrics .metric:nth-child(2) { animation-delay: 0.09s; }
+.metrics .metric:nth-child(3) { animation-delay: 0.14s; }
+.metrics .metric:nth-child(4) { animation-delay: 0.19s; }
+.metrics .metric:nth-child(5) { animation-delay: 0.24s; }
+.metrics .metric:nth-child(6) { animation-delay: 0.29s; }
+
+.data-table tbody tr {
+  animation: animFadeIn 0.28s ease both;
+  transition: background 0.15s ease;
+}
+.data-table tbody tr:nth-child(1) { animation-delay: 0.03s; }
+.data-table tbody tr:nth-child(2) { animation-delay: 0.06s; }
+.data-table tbody tr:nth-child(3) { animation-delay: 0.09s; }
+.data-table tbody tr:nth-child(4) { animation-delay: 0.12s; }
+.data-table tbody tr:nth-child(5) { animation-delay: 0.15s; }
+.data-table tbody tr:nth-child(6) { animation-delay: 0.18s; }
+.data-table tbody tr:nth-child(7) { animation-delay: 0.21s; }
+.data-table tbody tr:nth-child(8) { animation-delay: 0.24s; }
+
+.chart polyline,
+.chart polygon {
+  animation: animLineReveal 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
+}
+.chart .titik-klik,
+.chart circle {
+  animation: animFadeIn 0.32s ease 0.36s both;
+}
+
+.bar-fill,
+.total-bar-fill {
+  transform-origin: left center;
+  animation: animBarGrow 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
+}
+
+.replication-stats > div {
+  animation: animFadeUp 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.replication-stats > div:nth-child(1) { animation-delay: 0.04s; }
+.replication-stats > div:nth-child(2) { animation-delay: 0.08s; }
+.replication-stats > div:nth-child(3) { animation-delay: 0.12s; }
+.replication-stats > div:nth-child(4) { animation-delay: 0.16s; }
+.replication-stats > div:nth-child(5) { animation-delay: 0.20s; }
+.replication-stats > div:nth-child(6) { animation-delay: 0.24s; }

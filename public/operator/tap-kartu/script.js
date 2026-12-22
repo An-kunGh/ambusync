@@ -180,10 +180,14 @@ async function prosesTap(e) {
   layarReader('proses', 'MEMBACA…', idKartu);
 
   try {
-    const { tap, sumber } = await api('/api/operator/tap', {
-      method: 'POST',
-      body: { id_kartu: idKartu, id_halte: idHalte, jenis_tap: jenis }
-    });
+    const [{ tap, sumber }] = await Promise.all([
+      api('/api/operator/tap', {
+        method: 'POST',
+        body: { id_kartu: idKartu, id_halte: idHalte, jenis_tap: jenis }
+      }),
+      // Jeda singkat agar animasi kartu menempel & status MEMBACA terlihat jelas.
+      new Promise(r => setTimeout(r, 650))
+    ]);
     layarReader('ok', `${tap.jenis_tap} ✓`, `${tap.id_tap} · ${jamSaja(tap.waktu_tap)}`);
     tampilkanKartu(tap.id_kartu, tap.saldo);
     tampilkanStruk(tap, sumber);
@@ -197,8 +201,8 @@ async function prosesTap(e) {
   } finally {
     sedangTap = false;
     el.tombol.disabled = !layananTersedia;
-    setTimeout(() => el.kartuVisual.classList.remove('menempel'), 650);
-    timerReset = setTimeout(layarSiap, 4000);
+    setTimeout(() => el.kartuVisual.classList.remove('menempel'), 1400);
+    timerReset = setTimeout(layarSiap, 4500);
   }
 }
 

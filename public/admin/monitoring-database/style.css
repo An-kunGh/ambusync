@@ -4,7 +4,11 @@
 .switchline:has(input:checked) { background: #e5eeff; color: var(--blue-dark); }
 .switchline input { accent-color: var(--blue); width: 16px; height: 16px; }
 .jumlah-tabel { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin: 4px 0 14px; }
-.jumlah-tabel div { background: #f2f5fb; border: 1px solid #e2e8f2; border-radius: 10px; padding: 11px 8px; text-align: center; box-shadow: 0 2px 6px rgba(20, 37, 74, .04); }
+.jumlah-tabel div { background: #f2f5fb; border: 1px solid #e2e8f2; border-radius: 10px; padding: 11px 8px; text-align: center; box-shadow: 0 2px 6px rgba(20, 37, 74, .04); animation: animFadeUp 0.34s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.jumlah-tabel div:nth-child(2) { animation-delay: 0.04s; }
+.jumlah-tabel div:nth-child(3) { animation-delay: 0.08s; }
+.jumlah-tabel div:nth-child(4) { animation-delay: 0.12s; }
+.jumlah-tabel div:nth-child(5) { animation-delay: 0.16s; }
 .jumlah-tabel span { display: block; font-size: 10px; font-weight: 750; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
 .jumlah-tabel strong { font-size: 18px; font-weight: 800; color: var(--navy); font-variant-numeric: tabular-nums; }
 .node-offline { padding: 22px 20px; color: var(--red); font-size: 13px; background: #fff6f7; }

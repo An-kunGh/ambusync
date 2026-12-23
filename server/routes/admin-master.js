@@ -84,6 +84,35 @@ router.post('/halte', v.aman(async (req, res) => {
   }
 }));
 
+// Tambah banyak halte sekaligus dalam satu koridor (atomik via transaksi).
+router.post('/halte/bulk', v.aman(async (req, res) => {
+  const koridor = v.kode(req.body?.id_koridor, 'koridor', 'Koridor');
+  const daftarRaw = Array.isArray(req.body?.nama_halte) ? req.body.nama_halte : [];
+  const daftar = daftarRaw.map(x => String(x ?? '').trim()).filter(Boolean);
+
+  if (!daftar.length) throw new ApiError(400, 'Masukkan minimal satu nama halte.');
+  if (daftar.length > 50) throw new ApiError(400, 'Maksimal 50 halte sekaligus dalam satu kali tambah.');
+
+  const namaValid = daftar.map((n, i) => v.teks(n, `Nama halte baris ${i + 1}`, { maks: 100 }));
+
+  const hasil = await db.transaksi(async client => {
+    const cek = await client.query('SELECT id_koridor, nama_koridor FROM koridor WHERE id_koridor = $1', [koridor]);
+    if (!cek.rows[0]) throw new ApiError(404, 'Koridor yang dipilih tidak ada.');
+    const r = await client.query(
+      'INSERT INTO halte (id_koridor, nama_halte) SELECT $1, unnest($2::text[]) RETURNING *',
+      [koridor, namaValid]
+    );
+    return { rows: r.rows, koridor: cek.rows[0] };
+  });
+
+  res.status(201).json({
+    data: hasil.data.rows,
+    jumlah: hasil.data.rows.length,
+    koridor: hasil.data.koridor,
+    sumber: hasil.sumber
+  });
+}));
+
 router.put('/halte/:id', v.aman(async (req, res) => {
   const id = v.kode(req.params.id, 'halte', 'ID halte');
   const nama = v.teks(req.body?.nama_halte, 'Nama halte', { maks: 100 });

@@ -1,5 +1,5 @@
-/* Manajemen Koridor: tambah, ubah, hapus. Tulis ke primary. */
-import { $, esc, api, toast, num, bukaModal, tutupModal, konfirmasi, sibuk, callout, chipSumber, memuat } from '/shared/js/core.js';
+/* Manajemen Koridor: tambah, ubah, hapus, dan tambah banyak halte sekaligus. Tulis ke primary. */
+import { $, esc, icon, api, toast, num, bukaModal, tutupModal, konfirmasi, sibuk, callout, chipSumber, memuat, opsi } from '/shared/js/core.js';
 import { pasangLayout } from '/shared/js/layout.js';
 import { tabel, aksiBaris } from '/shared/js/tabel.js';
 
@@ -55,13 +55,22 @@ function tampilkan() {
   const q = $('#cari').value.trim().toLowerCase();
   const hasil = data.filter(k => `${k.id_koridor} ${k.nama_koridor}`.toLowerCase().includes(q));
   $('#tabel').innerHTML = tabel(
-    ['ID Koridor', 'Nama Koridor', { label: 'Jumlah Halte', kelas: 'num' }, 'Aksi'],
-    hasil.map(k => [
-      `<strong>${esc(k.id_koridor)}</strong>`,
-      esc(k.nama_koridor),
-      { html: num(k.jumlah_halte), kelas: 'num' },
-      aksiBaris(k.id_koridor)
-    ]),
+    ['ID', 'Nama Koridor', { label: 'Halte', kelas: 'num' }, 'Aksi'],
+    hasil.map(k => {
+      const idx = data.indexOf(k);
+      const dot = idx >= 0 && idx < 4 ? `<span class="koridor-dot" style="background:${warnaRute[idx]}"></span>` : '';
+      const aksi = `<div class="table-actions">
+        <button type="button" class="add-multi" data-aksi="tambah-halte" data-id="${esc(k.id_koridor)}" title="Tambah banyak halte ke ${esc(k.nama_koridor)}">${icon('plus', 'sm')}<span>Halte</span></button>
+        <button type="button" data-aksi="ubah" data-id="${esc(k.id_koridor)}" title="Ubah" aria-label="Ubah ${esc(k.id_koridor)}">${icon('edit', 'sm')}</button>
+        <button type="button" class="delete" data-aksi="hapus" data-id="${esc(k.id_koridor)}" title="Hapus" aria-label="Hapus ${esc(k.id_koridor)}">${icon('trash', 'sm')}</button>
+      </div>`;
+      return [
+        `<span class="id-chip">${esc(k.id_koridor)}</span>`,
+        `<span class="koridor-nama">${dot}<strong>${esc(k.nama_koridor)}</strong></span>`,
+        { html: `<a class="count-pill" href="/admin/manajemen-halte/?koridor=${encodeURIComponent(k.id_koridor)}" title="Lihat halte di koridor ini">${num(k.jumlah_halte)} halte</a>`, kelas: 'num' },
+        aksi
+      ];
+    }),
     { pesanKosong: 'Tidak ada koridor yang cocok.' }
   );
 }
@@ -119,6 +128,65 @@ function bukaForm(item = null) {
   });
 }
 
+function bukaFormBanyakHalte(koridorAwal = null) {
+  if (!data.length) return toast('Belum ada koridor. Tambahkan koridor terlebih dahulu.', 'error');
+  const m = bukaModal('Tambah Banyak Halte', `
+    <form id="form-bulk-halte" class="form-grid" novalidate>
+      <div class="field full">
+        <label for="bulk_koridor">Pilih koridor *</label>
+        <select id="bulk_koridor" name="id_koridor" required>
+          ${opsi(data.map(k => [k.id_koridor, `${k.id_koridor} · ${k.nama_koridor} (${k.jumlah_halte} halte)`]), koridorAwal?.id_koridor || '', 'Pilih koridor')}
+        </select>
+      </div>
+      <div class="field full">
+        <label for="bulk_nama">Daftar nama halte (satu halte per baris) *</label>
+        <textarea id="bulk_nama" name="nama_halte" rows="7" placeholder="Halte Simpang Lima&#10;Halte Pandanaran&#10;Halte Tugu Muda&#10;Halte Balai Kota"></textarea>
+        <div class="bulk-meta">
+          <span class="hint">Tekan Enter untuk memisahkan tiap nama halte (maks. 50 sekaligus).</span>
+          <span class="bulk-count" id="bulk-count">0 halte</span>
+        </div>
+      </div>
+      <div class="form-footer full">
+        <button type="button" class="btn" data-tutup-modal>Batal</button>
+        <button type="submit" class="btn primary">Simpan Semua Halte</button>
+      </div>
+    </form>`);
+  const form = $('#form-bulk-halte', m);
+  const textarea = $('#bulk_nama', m);
+  const counter = $('#bulk-count', m);
+  const ambilDaftar = () => textarea.value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+
+  textarea.addEventListener('input', () => {
+    const n = ambilDaftar().length;
+    counter.textContent = `${n} halte`;
+    counter.classList.toggle('warn', n > 50);
+  });
+
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const idKoridor = form.id_koridor.value;
+    const daftar = ambilDaftar();
+    if (!idKoridor) return toast('Pilih koridor terlebih dahulu.', 'error');
+    if (!daftar.length) return toast('Masukkan minimal satu nama halte.', 'error');
+    if (daftar.length > 50) return toast('Maksimal 50 halte sekaligus.', 'error');
+
+    const tombol = form.querySelector('[type=submit]');
+    sibuk(tombol, true, `Menyimpan ${daftar.length} halte…`);
+    try {
+      const r = await api('/api/admin/halte/bulk', {
+        method: 'POST',
+        body: { id_koridor: idKoridor, nama_halte: daftar }
+      });
+      tutupModal();
+      toast(`${r.jumlah} halte berhasil ditambahkan ke ${r.koridor.nama_koridor}.`);
+      muat();
+    } catch (err) {
+      toast(err.message, 'error');
+      sibuk(tombol, false);
+    }
+  });
+}
+
 async function hapus(item) {
   const ok = await konfirmasi({
     judul: 'Hapus koridor',
@@ -138,11 +206,13 @@ async function hapus(item) {
 async function mulai() {
   await pasangLayout();
   $('#tambah').addEventListener('click', () => bukaForm());
+  $('#tambah-halte-bulk').addEventListener('click', () => bukaFormBanyakHalte());
   $('#cari').addEventListener('input', tampilkan);
   $('#tabel').addEventListener('click', e => {
     const b = e.target.closest('[data-aksi]');
     if (!b) return;
     const item = data.find(k => k.id_koridor === b.dataset.id);
+    if (b.dataset.aksi === 'tambah-halte') bukaFormBanyakHalte(item);
     if (b.dataset.aksi === 'ubah') bukaForm(item);
     if (b.dataset.aksi === 'hapus') hapus(item);
   });

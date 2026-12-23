@@ -1,5 +1,7 @@
 /* manajemen-koridor: gaya khusus halaman ini. Tabel, form, dan modal memakai /shared/css/komponen.css. */
 .filters .field.search { max-width: 380px; }
+.koridor-nama { display: inline-flex; align-items: center; gap: 8px; }
+.koridor-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
 
 .koridor-layout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 20px; }
 .koridor-layout > .panel + .panel { margin-top: 0; }

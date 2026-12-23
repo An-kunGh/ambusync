@@ -13,8 +13,8 @@ function tampilkan() {
   $('#tabel').innerHTML = tabel(
     ['ID Halte', 'Nama Halte', 'Koridor', 'Aksi'],
     hasil.map(h => [
-      `<strong>${esc(h.id_halte)}</strong>`,
-      esc(h.nama_halte),
+      `<span class="id-chip">${esc(h.id_halte)}</span>`,
+      `<strong>${esc(h.nama_halte)}</strong>`,
       `${esc(h.id_koridor)} · ${esc(h.nama_koridor)}`,
       aksiBaris(h.id_halte)
     ]),
@@ -74,6 +74,65 @@ function bukaForm(item = null) {
   });
 }
 
+function bukaFormBanyak() {
+  if (!koridor.length) return toast('Belum ada koridor. Tambahkan koridor terlebih dahulu.', 'error');
+  const m = bukaModal('Tambah Banyak Halte', `
+    <form id="form-bulk-halte" class="form-grid" novalidate>
+      <div class="field full">
+        <label for="bulk_koridor">Pilih koridor *</label>
+        <select id="bulk_koridor" name="id_koridor" required>
+          ${opsi(koridor.map(k => [k.id_koridor, `${k.id_koridor} · ${k.nama_koridor}`]), $('#filter-koridor').value, 'Pilih koridor')}
+        </select>
+      </div>
+      <div class="field full">
+        <label for="bulk_nama">Daftar nama halte (satu halte per baris) *</label>
+        <textarea id="bulk_nama" name="nama_halte" rows="7" placeholder="Halte Simpang Lima&#10;Halte Pandanaran&#10;Halte Tugu Muda&#10;Halte Balai Kota"></textarea>
+        <div class="bulk-meta">
+          <span class="hint">Tekan Enter untuk memisahkan tiap nama halte (maks. 50 sekaligus).</span>
+          <span class="bulk-count" id="bulk-count">0 halte</span>
+        </div>
+      </div>
+      <div class="form-footer full">
+        <button type="button" class="btn" data-tutup-modal>Batal</button>
+        <button type="submit" class="btn primary">Simpan Semua Halte</button>
+      </div>
+    </form>`);
+  const form = $('#form-bulk-halte', m);
+  const textarea = $('#bulk_nama', m);
+  const counter = $('#bulk-count', m);
+  const ambilDaftar = () => textarea.value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+
+  textarea.addEventListener('input', () => {
+    const n = ambilDaftar().length;
+    counter.textContent = `${n} halte`;
+    counter.classList.toggle('warn', n > 50);
+  });
+
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const idKoridor = form.id_koridor.value;
+    const daftar = ambilDaftar();
+    if (!idKoridor) return toast('Pilih koridor terlebih dahulu.', 'error');
+    if (!daftar.length) return toast('Masukkan minimal satu nama halte.', 'error');
+    if (daftar.length > 50) return toast('Maksimal 50 halte sekaligus.', 'error');
+
+    const tombol = form.querySelector('[type=submit]');
+    sibuk(tombol, true, `Menyimpan ${daftar.length} halte…`);
+    try {
+      const r = await api('/api/admin/halte/bulk', {
+        method: 'POST',
+        body: { id_koridor: idKoridor, nama_halte: daftar }
+      });
+      tutupModal();
+      toast(`${r.jumlah} halte berhasil ditambahkan ke ${r.koridor.nama_koridor}.`);
+      muat();
+    } catch (err) {
+      toast(err.message, 'error');
+      sibuk(tombol, false);
+    }
+  });
+}
+
 async function hapus(item) {
   const ok = await konfirmasi({
     judul: 'Hapus halte',
@@ -93,6 +152,7 @@ async function hapus(item) {
 async function mulai() {
   await pasangLayout();
   $('#tambah').addEventListener('click', () => bukaForm());
+  $('#tambah-bulk').addEventListener('click', bukaFormBanyak);
   $('#cari').addEventListener('input', tampilkan);
   $('#filter-koridor').addEventListener('change', tampilkan);
   $('#tabel').addEventListener('click', e => {
@@ -102,7 +162,12 @@ async function mulai() {
     if (b.dataset.aksi === 'ubah') bukaForm(item);
     if (b.dataset.aksi === 'hapus') hapus(item);
   });
-  muat();
+  await muat();
+  const koridorUrl = new URLSearchParams(location.search).get('koridor');
+  if (koridorUrl && koridor.some(k => k.id_koridor === koridorUrl)) {
+    $('#filter-koridor').value = koridorUrl;
+    tampilkan();
+  }
 }
 
 mulai().catch(err => console.error(err));

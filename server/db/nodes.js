@@ -133,6 +133,28 @@ async function tulis(sql, params) {
   }
 }
 
+async function transaksi(fn) {
+  const id = koneksi.tulis;
+  let client;
+  try {
+    client = await pools[id].connect();
+  } catch (err) {
+    throw gagal(err, `Node tulis (${config.NODES[id].label}, primary) tidak dapat dihubungi. Data tidak disimpan.`, 'NODE_TULIS_MATI');
+  }
+  try {
+    await client.query('BEGIN');
+    const hasil = await fn(client);
+    await client.query('COMMIT');
+    return { data: hasil, sumber: sumber(id, 'tulis') };
+  } catch (err) {
+    await client.query('ROLLBACK').catch(() => {});
+    if (err instanceof ApiError) throw err;
+    throw gagal(err, `Node tulis (${config.NODES[id].label}, primary) tidak dapat dihubungi. Data tidak disimpan.`, 'NODE_TULIS_MATI');
+  } finally {
+    client.release();
+  }
+}
+
 async function baca(sql, params) {
   const id = koneksi.baca;
   try {
@@ -218,6 +240,7 @@ async function cekSemuaNode() {
 module.exports = {
   NODES: config.NODES,
   tulis,
+  transaksi,
   baca,
   bacaUtama,
   queryNode,

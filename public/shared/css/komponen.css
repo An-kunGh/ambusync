@@ -94,6 +94,8 @@ a.metric:hover .metric-label { color: var(--blue); }
 .segmented input:focus-visible + .option { outline: 2px solid var(--blue); outline-offset: 2px; }
 .segmented input:checked + .option.in { border-color: var(--green); background: var(--green); color: #fff; box-shadow: 0 4px 12px rgba(8, 124, 80, .25); }
 .segmented input:checked + .option.out { border-color: var(--red); background: var(--red); color: #fff; box-shadow: 0 4px 12px rgba(188, 53, 69, .25); }
+.segmented input:disabled + .option { opacity: .42; cursor: not-allowed; background: #eef1f6; border-color: #d8e0ec; color: #7c899c; box-shadow: none; }
+.segmented label:has(input:disabled) { cursor: not-allowed; }
 
 /* ---------- Profil ---------- */
 .profile-card { display: flex; gap: 16px; align-items: center; padding: 22px 20px; border-bottom: 1.5px solid #edf1f8; background: var(--grad-surface); }

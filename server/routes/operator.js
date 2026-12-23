@@ -10,15 +10,47 @@ const v = require('../utils/validasi');
 const router = express.Router();
 router.use(wajibRole('operator'));
 
+const TARIF_KORIDOR = 5000;
+
 // Data pilihan formulir: koridor, halte, dan daftar ID kartu.
-router.get('/referensi', v.aman(async (_req, res) => {
+// Mendukung filter ?koridor=KR0001 atau ?kartu=KT0001&jenis=KELUAR
+// agar dropdown halte keluar hanya menampilkan halte di koridor masuk kartu tersebut.
+router.get('/referensi', v.aman(async (req, res) => {
+  const koridorParam = v.kodeOpsional(req.query.koridor, 'koridor', 'Koridor');
+  const kartuParam = req.query.kartu ? v.kode(req.query.kartu, 'kartu', 'ID kartu') : null;
+  const jenisParam = req.query.jenis ? v.jenisTap(req.query.jenis) : null;
+
   const koridor = await db.bacaUtama('SELECT id_koridor, nama_koridor FROM koridor ORDER BY id_koridor');
-  const halte = await db.bacaUtama('SELECT id_halte, id_koridor, nama_halte FROM halte ORDER BY id_koridor, id_halte');
+
+  let filterKoridor = koridorParam;
+  if (!filterKoridor && kartuParam && jenisParam === 'KELUAR') {
+    const rAkhir = await db.bacaUtama(
+      `SELECT t.jenis_tap, h.id_koridor
+         FROM tap t
+         JOIN halte h ON h.id_halte = t.id_halte
+        WHERE t.id_kartu = $1
+        ORDER BY t.waktu_tap DESC, t.id_tap DESC
+        LIMIT 1`,
+      [kartuParam]
+    );
+    if (rAkhir.rows[0]?.jenis_tap === 'MASUK') {
+      filterKoridor = rAkhir.rows[0].id_koridor;
+    }
+  }
+
+  const halte = filterKoridor
+    ? await db.bacaUtama(
+      'SELECT id_halte, id_koridor, nama_halte FROM halte WHERE id_koridor = $1 ORDER BY id_koridor, id_halte',
+      [filterKoridor]
+    )
+    : await db.bacaUtama('SELECT id_halte, id_koridor, nama_halte FROM halte ORDER BY id_koridor, id_halte');
+
   const kartu = await db.bacaUtama('SELECT id_kartu FROM kartu ORDER BY id_kartu');
   res.json({
-    koridor: koridor.rows,
+    koridor: filterKoridor ? koridor.rows.filter(k => k.id_koridor === filterKoridor) : koridor.rows,
     halte: halte.rows,
     kartu: kartu.rows.map(r => r.id_kartu),
+    filterKoridor: filterKoridor || null,
     sumber: koridor.sumber
   });
 }));
@@ -44,12 +76,14 @@ router.get('/kartu/:id', v.aman(async (req, res) => {
   const id = v.kode(req.params.id, 'kartu', 'ID kartu');
   const { rows } = await db.bacaUtama(
     `SELECT c.id_kartu, c.saldo,
-            t.id_tap, t.jenis_tap, to_char(t.waktu_tap, 'YYYY-MM-DD HH24:MI:SS') AS waktu_tap, h.nama_halte
+            t.id_tap, t.jenis_tap, to_char(t.waktu_tap, 'YYYY-MM-DD HH24:MI:SS') AS waktu_tap,
+            h.id_halte, h.nama_halte, k.id_koridor, k.nama_koridor
        FROM kartu c
        LEFT JOIN LATERAL (
          SELECT * FROM tap WHERE tap.id_kartu = c.id_kartu ORDER BY waktu_tap DESC, id_tap DESC LIMIT 1
        ) t ON true
        LEFT JOIN halte h ON h.id_halte = t.id_halte
+       LEFT JOIN koridor k ON k.id_koridor = h.id_koridor
       WHERE c.id_kartu = $1`,
     [id]
   );
@@ -57,34 +91,103 @@ router.get('/kartu/:id', v.aman(async (req, res) => {
   res.json({ kartu: rows[0] });
 }));
 
-// Mencatat satu tap. ID tap dan waktu tap diisi oleh database (DEFAULT).
+// Mencatat satu tap.
+// Aturan tarif: MASUK gratis (saldo tidak berkurang), KELUAR bayar Rp 5.000
+// dan harus keluar dari halte di koridor yang sama dengan saat MASUK.
 router.post('/tap', v.aman(async (req, res) => {
   const idKartu = v.kode(req.body?.id_kartu, 'kartu', 'ID kartu');
   const idHalte = v.kode(req.body?.id_halte, 'halte', 'Halte');
   const jenis = v.jenisTap(req.body?.jenis_tap);
 
-  let hasil;
-  try {
-    hasil = await db.tulis(
-      `WITH baru AS (
-         INSERT INTO tap (id_halte, id_kartu, jenis_tap)
-         VALUES ($1, $2, $3)
-         RETURNING id_tap, id_halte, id_kartu, waktu_tap, jenis_tap
-       )
-       SELECT b.id_tap, b.id_kartu, b.id_halte, b.jenis_tap,
-              to_char(b.waktu_tap, 'YYYY-MM-DD HH24:MI:SS') AS waktu_tap,
-              h.nama_halte, k.id_koridor, k.nama_koridor, c.saldo
-         FROM baru b
-         JOIN halte h   ON h.id_halte = b.id_halte
+  const hasil = await db.transaksi(async client => {
+    // Pastikan halte terdaftar & ambil koridornya.
+    const rHalte = await client.query(
+      `SELECT h.id_halte, h.nama_halte, k.id_koridor, k.nama_koridor
+         FROM halte h JOIN koridor k ON k.id_koridor = h.id_koridor
+        WHERE h.id_halte = $1`,
+      [idHalte]
+    );
+    const halteTujuan = rHalte.rows[0];
+    if (!halteTujuan) throw new ApiError(400, 'Halte tidak terdaftar.');
+
+    // Kunci baris kartu agar pemotongan saldo aman dari transaksi bersamaan.
+    const rKartu = await client.query(
+      'SELECT id_kartu, COALESCE(saldo, 0)::numeric AS saldo FROM kartu WHERE id_kartu = $1 FOR UPDATE',
+      [idKartu]
+    );
+    const kartu = rKartu.rows[0];
+    if (!kartu) throw new ApiError(400, 'Kartu tidak terdaftar.');
+
+    let saldoAkhir = Number(kartu.saldo);
+    let tarif = 0;
+
+    // Wajib selang-seling: MASUK -> KELUAR -> MASUK -> KELUAR.
+    const rAkhir = await client.query(
+      `SELECT t.jenis_tap, h.id_koridor, h.nama_halte, k.nama_koridor
+         FROM tap t
+         JOIN halte h ON h.id_halte = t.id_halte
          JOIN koridor k ON k.id_koridor = h.id_koridor
-         JOIN kartu c   ON c.id_kartu = b.id_kartu`,
+        WHERE t.id_kartu = $1
+        ORDER BY t.waktu_tap DESC, t.id_tap DESC
+        LIMIT 1`,
+      [idKartu]
+    );
+    const tapAkhir = rAkhir.rows[0];
+
+    if (jenis === 'MASUK' && tapAkhir?.jenis_tap === 'MASUK') {
+      throw new ApiError(
+        400,
+        `Kartu masih berstatus MASUK di ${tapAkhir.nama_halte} (${tapAkhir.nama_koridor}). Lakukan tap KELUAR terlebih dahulu.`
+      );
+    }
+
+    if (jenis === 'KELUAR') {
+      if (!tapAkhir) {
+        throw new ApiError(400, 'Kartu belum tercatat MASUK. Lakukan tap MASUK terlebih dahulu.');
+      }
+      if (tapAkhir.jenis_tap === 'KELUAR') {
+        throw new ApiError(400, 'Kartu sudah tercatat KELUAR. Lakukan tap MASUK terlebih dahulu.');
+      }
+      if (tapAkhir.id_koridor !== halteTujuan.id_koridor) {
+        throw new ApiError(
+          400,
+          `Koridor tidak sesuai. Kartu masuk di ${tapAkhir.nama_koridor}, jadi harus keluar di halte ${tapAkhir.nama_koridor}.`
+        );
+      }
+
+      if (saldoAkhir < TARIF_KORIDOR) {
+        throw new ApiError(
+          400,
+          `Saldo tidak mencukupi (tersedia Rp ${saldoAkhir.toLocaleString('id-ID')}, tarif keluar Rp ${TARIF_KORIDOR.toLocaleString('id-ID')}).`
+        );
+      }
+
+      tarif = TARIF_KORIDOR;
+      const rUpdate = await client.query(
+        'UPDATE kartu SET saldo = COALESCE(saldo, 0) - $1 WHERE id_kartu = $2 RETURNING saldo',
+        [tarif, idKartu]
+      );
+      saldoAkhir = Number(rUpdate.rows[0].saldo);
+    }
+
+    const rTap = await client.query(
+      `INSERT INTO tap (id_halte, id_kartu, jenis_tap)
+       VALUES ($1, $2, $3)
+       RETURNING id_tap, id_halte, id_kartu, to_char(waktu_tap, 'YYYY-MM-DD HH24:MI:SS') AS waktu_tap, jenis_tap`,
       [idHalte, idKartu, jenis]
     );
-  } catch (err) {
-    if (err.kode === 'RELASI') throw new ApiError(400, 'Kartu atau halte tidak terdaftar.');
-    throw err;
-  }
-  res.status(201).json({ tap: hasil.rows[0], sumber: hasil.sumber });
+    const t = rTap.rows[0];
+    return {
+      ...t,
+      nama_halte: halteTujuan.nama_halte,
+      id_koridor: halteTujuan.id_koridor,
+      nama_koridor: halteTujuan.nama_koridor,
+      saldo: saldoAkhir,
+      tarif
+    };
+  });
+
+  res.status(201).json({ tap: hasil.data, sumber: hasil.sumber });
 }));
 
 // Simulasi beruntun: membuat banyak tap acak sekaligus (untuk demo replication lag).
